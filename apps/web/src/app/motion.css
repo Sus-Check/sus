@@ -1,0 +1,199 @@
+/* Motion for a page that comes off a printing press. */
+
+:root {
+  --slip: 0;
+  --slide: cubic-bezier(0.3, 0, 0.1, 1);
+  --settle: cubic-bezier(0.2, 0.9, 0.25, 1.08);
+}
+
+:root[data-motion='off'] :not([data-plate='printing']),
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+}
+
+@media screen {
+  /* Color plates slip out of line while the page moves fast. */
+  .registers {
+    text-shadow:
+      calc(var(--slip) * -0.012em) calc(var(--slip) * 0.045em) 0
+        color-mix(
+          in srgb,
+          var(--cyan) calc(max(var(--slip), -1 * var(--slip)) * 400%),
+          transparent
+        ),
+      calc(var(--slip) * 0.012em) calc(var(--slip) * -0.035em) 0
+        color-mix(
+          in srgb,
+          var(--magenta) calc(max(var(--slip), -1 * var(--slip)) * 400%),
+          transparent
+        );
+  }
+
+  /* Headlines print cyan, then magenta, then ink. */
+  [data-print='headline'][data-plate='waiting'] {
+    opacity: 0;
+  }
+
+  [data-print='headline'][data-plate='printing'] {
+    animation: print-plates 0.8s steps(1, end) both;
+  }
+
+  /* Other text prints as bars of ink. See `features/motion/ink-bars.ts`. */
+  [data-print]:not([data-print='headline'])[data-plate='waiting'] {
+    opacity: 0;
+  }
+
+  .ink-bars {
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+  }
+}
+
+@media (hover: hover) {
+  .tilts {
+    transition:
+      rotate 0.32s var(--settle),
+      translate 0.32s var(--settle);
+  }
+
+  .tilts:hover {
+    rotate: -0.8deg;
+    translate: 0 -2px;
+  }
+
+  .misprints a:hover,
+  a.misprints:hover {
+    text-decoration: none;
+    text-shadow:
+      -0.035em 0.02em 0 var(--cyan),
+      0.03em -0.02em 0 var(--magenta);
+  }
+}
+
+@keyframes print-plates {
+  0% {
+    color: var(--cyan);
+  }
+
+  35% {
+    color: var(--cyan);
+    text-shadow: 0.03em 0.02em 0 var(--magenta);
+  }
+
+  60% {
+    text-shadow:
+      0.02em 0.015em 0 var(--cyan),
+      -0.02em -0.01em 0 var(--magenta);
+  }
+}
+
+@keyframes lift-cover {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Hides the page until the press starts. It always lifts, even if that fails. */
+:root[data-press='waiting'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #0c0b0a;
+  animation: lift-cover 0.3s 4s forwards;
+  pointer-events: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  [data-plate] {
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Puzzle answers: a wrong line shakes, the right one is marked and stamped. */
+.puzzle-miss {
+  animation: shake 0.3s linear;
+}
+
+.puzzle-hit {
+  background: linear-gradient(var(--yellow), var(--yellow)) no-repeat 0 0 / 100% 100%;
+  color: #2d2926;
+  animation: mark-line 0.4s var(--slide);
+}
+
+.stamped {
+  animation: stamp-down 0.28s var(--settle) 0.2s backwards;
+}
+
+@keyframes shake {
+  25% {
+    translate: -4px;
+  }
+
+  75% {
+    translate: 4px;
+  }
+}
+
+@keyframes mark-line {
+  from {
+    background-size: 0 100%;
+  }
+}
+
+@keyframes stamp-down {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+/* The contents panel rises, then each color patch is printed in turn. */
+.contents-panel {
+  visibility: hidden;
+  transform: translateY(100%);
+  transition:
+    transform 0.2s var(--slide),
+    visibility 0s 0.2s;
+}
+
+.contents-panel[data-open='true'] {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.32s var(--slide);
+}
+
+.contents-patch {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0s 0.2s;
+}
+
+[data-open='true'] .contents-patch {
+  clip-path: inset(0);
+  transition: clip-path 0.32s var(--slide) calc(0.12s + var(--order) * 0.05s);
+}
+
+.contents-text {
+  opacity: 0;
+  transform: translateY(60%);
+  transition: none 0s 0.2s;
+}
+
+[data-open='true'] .contents-text {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.32s var(--slide) calc(0.18s + var(--order) * 0.05s),
+    opacity 0.1s linear calc(0.18s + var(--order) * 0.05s);
+}

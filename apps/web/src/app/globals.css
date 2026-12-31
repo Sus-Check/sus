@@ -1,0 +1,149 @@
+@import 'tailwindcss';
+@import './motion.css';
+
+/*
+ * Design tokens for a printed newspaper.
+ * The day edition is dark ink on paper. The night edition swaps the two.
+ */
+:root {
+  color-scheme: light;
+  --paper: #eeeae3;
+  --shade: #e1dcd3;
+  --ink: #2d2926;
+  --soft: #58544e;
+  --rule: #92908b;
+  --link: #1e617d;
+
+  --cyan: #2295b7;
+  --magenta: #c45f86;
+  --yellow: #d4c14f;
+  --navy: #34375f;
+  --green: #3c7347;
+  --orange: #c8752d;
+  --rust: #a03e24;
+}
+
+:root[data-edition='night'] {
+  color-scheme: dark;
+  --paper: #252628;
+  --shade: #303134;
+  --ink: #e0dcd3;
+  --soft: #aeaaa2;
+  --rule: #6b6a66;
+  --link: #7fcbe4;
+
+  --cyan: #62bddb;
+  --magenta: #e791ad;
+  --yellow: #e2d16a;
+  --navy: #a9aee6;
+  --green: #83c491;
+  --orange: #eba15f;
+  --rust: #ec8064;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-press: #0c0b0a;
+  --color-paper: var(--paper);
+  --color-shade: var(--shade);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-rule: var(--rule);
+  --color-link: var(--link);
+  --color-cyan: var(--cyan);
+  --color-magenta: var(--magenta);
+  --color-yellow: var(--yellow);
+  --color-navy: var(--navy);
+  --color-green: var(--green);
+  --color-orange: var(--orange);
+  --color-rust: var(--rust);
+
+  --font-text: 'Newsreader Variable', Georgia, serif;
+  --font-headline: 'Instrument Serif', Georgia, serif;
+  --font-masthead: 'Quattrocento', Georgia, serif;
+  --font-agate: 'Schibsted Grotesk Variable', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+@layer base {
+  body {
+    padding-bottom: 3.5rem;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-size: 1.0625rem;
+    line-height: 1.375rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--yellow);
+    color: #2d2926;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Large condensed serif. The stroke adds the weight of heavy newspaper type. */
+@utility headline {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  -webkit-text-stroke: 0.014em currentColor;
+}
+
+/* Small sans serif for captions, tables, and controls. */
+@utility agate {
+  font-family: var(--font-agate);
+  font-size: 0.8125rem;
+  line-height: 1.0625rem;
+}
+
+@utility label {
+  font-family: var(--font-agate);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 0.9375rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* The color plates print slightly apart, then settle into register. */
+@utility print-in {
+  animation: register 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+
+@utility leader {
+  height: 0.6em;
+  border-bottom: 1px dotted var(--soft);
+}
+
+@keyframes register {
+  from {
+    text-shadow:
+      0.05em 0.02em 0 var(--cyan),
+      -0.04em -0.015em 0 var(--magenta);
+  }
+
+  to {
+    text-shadow:
+      0 0 0 transparent,
+      0 0 0 transparent;
+  }
+}
+
+/* Prints a solid color as a fine screen of dots. */
+@utility screened {
+  mask-image: radial-gradient(circle, #000 1.1px, transparent 1.35px);
+  mask-size: 3px 3px;
+}

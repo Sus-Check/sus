@@ -1,0 +1,34 @@
+{
+  "name": "sus-check",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev:testnet": "pnpm --filter @sus/web dev:testnet",
+    "dev:mainnet": "pnpm --filter @sus/web dev:mainnet",
+    "build:testnet": "pnpm --filter @sus/web build:testnet",
+    "build:mainnet": "pnpm --filter @sus/web build:mainnet",
+    "start": "pnpm --filter @sus/web start",
+    "api:testnet": "pnpm --filter @sus/api dev:testnet",
+    "api:mainnet": "pnpm --filter @sus/api dev:mainnet",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write apps packages \"*.{json,mjs,yaml}\"",
+    "format:check": "prettier --check apps packages \"*.{json,mjs,yaml}\"",
+    "test": "vitest run",
+    "test:e2e": "pnpm --filter @sus/web test:e2e",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.3",
+    "prettier": "^3.10.3",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

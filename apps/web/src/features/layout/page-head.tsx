@@ -1,0 +1,59 @@
+import Link from 'next/link';
+import { classNames } from '@/components/class-names';
+import { CropMarks } from '@/components/marks';
+import { TextArrow } from '@/components/text-arrow';
+import { TextLink } from '@/components/text-link';
+import { INK_FILLS } from '@/components/tone';
+import { WalletButton } from '@/features/wallet/wallet-button';
+import { MenuButton } from './menu-button';
+import { NavigationLinks } from './navigation-links';
+import { SITE_PAGES, type SitePage } from './pages';
+
+interface PageHeadProps {
+  page: SitePage;
+  /** Shows the small name and page number that every inner page has. */
+  hasFolio: boolean;
+}
+
+export function PageHead({ page, hasFolio }: PageHeadProps) {
+  return (
+    <div className="relative px-4 pt-3 md:px-8 lg:px-12">
+      <CropMarks />
+      <ColorBar />
+      <div className="flex items-start justify-between gap-3 pb-3">
+        <div className="hidden lg:block">
+          <NavigationLinks activePage={page} />
+        </div>
+        <div className="lg:hidden">
+          <MenuButton />
+        </div>
+        <WalletButton />
+      </div>
+      {hasFolio && (
+        <div className="agate flex items-end justify-between border-b border-rule pt-1 pb-3">
+          <Link href="/" className="font-masthead text-3xl font-bold tracking-[-0.03em]">
+            SUS Check
+          </Link>
+          <span className="hidden sm:block">
+            {page.tag} · {page.title}
+          </span>
+          <TextLink href="/">
+            <TextArrow direction="back" />
+            Front page
+          </TextLink>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The printer's color bar. Wide screens show these colors in the menu instead. */
+function ColorBar() {
+  return (
+    <div aria-hidden className="mb-3 flex gap-0.5 lg:hidden">
+      {SITE_PAGES.map((page) => (
+        <span key={page.href} className={classNames('h-2 grow', INK_FILLS[page.color])} />
+      ))}
+    </div>
+  );
+}

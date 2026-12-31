@@ -1,0 +1,37 @@
+{
+  "name": "@sus/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:testnet": "node scripts/run-next.mjs testnet dev",
+    "dev:mainnet": "node scripts/run-next.mjs mainnet dev",
+    "build:testnet": "node scripts/run-next.mjs testnet build",
+    "build:mainnet": "node scripts/run-next.mjs mainnet build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/newsreader": "^6.0.3",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.2",
+    "@fontsource/ibm-plex-mono": "^5.2.7",
+    "@fontsource/instrument-serif": "^6.0.1",
+    "@fontsource/quattrocento": "^6.0.0",
+    "@sus/core": "workspace:*",
+    "lenis": "^1.3.32",
+    "lucide-react": "^1.98.0",
+    "next": "16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "tailwindcss": "^4.3.5"
+  }
+}
