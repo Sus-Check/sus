@@ -2,6 +2,7 @@ import {
   CHECKS,
   MAX_SCORE,
   SEVERITY_POINTS,
+  VERDICT_MEANINGS,
   VERDICT_POINTS,
   type LarpVerdict,
   type Severity,
@@ -12,7 +13,6 @@ import { Page, Section } from '@/components/page';
 import { ScoreScale } from '@/components/score';
 import { Table, type Column } from '@/components/table';
 import { PAGE_OPENERS } from '@/features/layout/pages';
-import { PaperRoll } from '@/features/motion/paper-roll';
 
 const CHECK_COLUMNS: Column<(typeof CHECKS)[number]>[] = [
   {
@@ -27,15 +27,13 @@ const CHECK_COLUMNS: Column<(typeof CHECKS)[number]>[] = [
   },
 ];
 
-const GLOSSARY = [
-  { label: 'REAL', value: 'Every checked claim is proven.' },
-  { label: 'PARTIAL', value: 'At least one claim is unproven or contradicted.' },
-  { label: 'LARP', value: 'Half or more of the claims are contradicted.' },
-  { label: 'Out of date', value: 'The owner changed the contract after the scan.' },
-];
-
 const SEVERITIES = Object.keys(SEVERITY_POINTS) as Severity[];
 const VERDICTS = Object.keys(VERDICT_POINTS) as LarpVerdict[];
+
+const GLOSSARY = [
+  ...VERDICTS.map((verdict) => ({ label: verdict, value: VERDICT_MEANINGS[verdict] })),
+  { label: 'Out of date', value: 'The owner changed the contract after the scan.' },
+];
 
 export function MethodologyPage() {
   const severityDetails = SEVERITIES.map((severity) => ({
@@ -58,7 +56,6 @@ export function MethodologyPage() {
 
   return (
     <Page {...PAGE_OPENERS.methodology}>
-      <PaperRoll />
       <div className="space-y-16">
         <Section title="Score">
           <p data-print="text" className="mb-6 max-w-prose">

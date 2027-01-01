@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { getPageForPath } from '@/features/layout/pages';
+import { getPageForPath, getTabTitle } from '@/features/layout/pages';
 import { onScroll } from '@/features/motion/scroll-signal';
 import { jumpTo, measurePage } from '@/features/motion/smooth-scroll';
 import { useMotion } from '@/features/motion/use-setting';
@@ -29,14 +29,15 @@ function saveOffset(): void {
 
 /** Gives the address of the page that the reader has scrolled to. */
 function showAddress(href: string, search: string): void {
-  const { documentTitle } = getPageForPath(href);
+  const title = getTabTitle(getPageForPath(href));
 
   window.history.replaceState(null, '', href + search);
-  document.title = documentTitle ? `${documentTitle} | SUS Check` : 'SUS Check';
+  document.title = title ? `${title} | SUS Check` : 'SUS Check';
 }
 
+/** In a frame that is copied, this would take the focus from the reader's own page. */
 function goToSection(href: string): void {
-  const section = getSection(href);
+  const section = window.self === window.top && getSection(href);
 
   if (section && isPlacedByScript()) {
     measurePage();
@@ -62,8 +63,15 @@ function isPlacedByScript(): boolean {
   return isPlaced;
 }
 
-/** Stays at the same line when fonts change the length of the pages above. */
+/**
+ * Stays at the same line when fonts change the length of the pages above. Most browsers
+ * do this themselves, and doing it twice would move the page away.
+ */
 function followFonts(): void {
+  if (CSS.supports('overflow-anchor', 'auto')) {
+    return;
+  }
+
   const section = findCurrentSection();
   const top = section?.offsetTop ?? 0;
 

@@ -1,6 +1,6 @@
 import { SITE_PAGES } from '@/features/layout/pages';
 import { clamp } from '@/features/motion/easing';
-import { isMotionOn } from '@/features/motion/settings';
+import { editionSetting, isMotionOn } from '@/features/motion/settings';
 import { loadPages, wait } from './load-pages';
 import { findPageEnd } from './page-cut';
 import type { PressScene, PressSize } from './press-scene';
@@ -58,6 +58,9 @@ export class PressViewer {
   /** The page in front, counted along the endless roll. */
   private page: number;
   private isDisposed = false;
+  /** Counts the times the pages were painted, so that only the last one goes on. */
+  private paintRun = 0;
+  private readonly stopWatchingEdition: () => void;
 
   constructor(private readonly options: PressViewerOptions) {
     const { width, height } = options.size;
@@ -65,6 +68,7 @@ export class PressViewer {
     this.page = options.startIndex;
     this.target = this.page * this.pageLength;
     this.position = this.target - this.pageLength;
+    this.stopWatchingEdition = editionSetting.subscribe(() => void this.paintPages());
     void this.start();
   }
 
@@ -99,6 +103,7 @@ export class PressViewer {
 
   dispose(): void {
     this.isDisposed = true;
+    this.stopWatchingEdition();
     window.clearTimeout(this.restTimer);
     cancelAnimationFrame(this.frame);
     this.scene?.dispose();
@@ -119,11 +124,12 @@ export class PressViewer {
   }
 
   private async paintPages(): Promise<void> {
+    const run = ++this.paintRun;
     await loadPages(async (pages) => {
-      for (const index of listNearestFirst(this.options.startIndex)) {
+      for (const index of listNearestFirst(wrapIndex(this.page))) {
         const root = pages[index];
 
-        if (root && !this.isDisposed) {
+        if (root && !this.isDisposed && run === this.paintRun) {
           const height = findPageEnd(root, this.pageLength);
           this.roll.paint(index, { root, top: 0, height });
           this.roll.paintCutLine(index);

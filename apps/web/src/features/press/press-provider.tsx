@@ -12,18 +12,22 @@ import {
   type ReactNode,
 } from 'react';
 import { isMotionOn } from '@/features/motion/settings';
+import { getPageForPath, type SitePage } from '@/features/layout/pages';
 import { getPageLinkTarget } from './page-link';
 import { preparePress, runOpening, runPageChange } from './press-run';
 import type { PressScene } from './press-scene';
 import { SEEN_KEY } from './press-script';
-import { PressView } from './press-view';
 
-interface PressActions {
+interface PressState {
   runPress: () => void;
   openPressView: () => void;
+  closePressView: () => void;
+  /** The page in front in the press view. Empty while the view is closed. */
+  frontPage: SitePage | null;
+  setFrontPage: (page: SitePage) => void;
 }
 
-const PressContext = createContext<PressActions | null>(null);
+const PressContext = createContext<PressState | null>(null);
 
 const FADE_TIME = 200;
 
@@ -32,7 +36,7 @@ export function PressProvider({ children }: { children: ReactNode }) {
   const holderRef = useRef<HTMLDivElement>(null);
   const isRunning = useRef(false);
   const announceArrival = useRef<() => void>(undefined);
-  const [isViewOpen, setIsViewOpen] = useState(false);
+  const [frontPage, setFrontPage] = useState<SitePage | null>(null);
 
   const run = useCallback(
     async (action: (canvas: HTMLCanvasElement) => Promise<PressScene | null>) => {
@@ -103,13 +107,19 @@ export function PressProvider({ children }: { children: ReactNode }) {
     requestAnimationFrame(() => requestAnimationFrame(() => announceArrival.current?.()));
   }, [pathname]);
 
-  const actions = useMemo(
-    () => ({ runPress, openPressView: () => setIsViewOpen(true) }),
-    [runPress],
+  const state = useMemo(
+    () => ({
+      runPress,
+      openPressView: () => setFrontPage(getPageForPath(window.location.pathname)),
+      closePressView: () => setFrontPage(null),
+      frontPage,
+      setFrontPage,
+    }),
+    [runPress, frontPage],
   );
 
   return (
-    <PressContext value={actions}>
+    <PressContext value={state}>
       {children}
       <div
         ref={holderRef}
@@ -117,7 +127,6 @@ export function PressProvider({ children }: { children: ReactNode }) {
         hidden
         className="no-print pointer-events-none fixed inset-0 z-20 transition-opacity duration-200"
       />
-      {isViewOpen && <PressView onClose={() => setIsViewOpen(false)} />}
     </PressContext>
   );
 }
@@ -126,12 +135,12 @@ function liftCover(): void {
   delete document.documentElement.dataset.press;
 }
 
-export function usePress(): PressActions {
-  const actions = useContext(PressContext);
+export function usePress(): PressState {
+  const state = useContext(PressContext);
 
-  if (!actions) {
+  if (!state) {
     throw new Error('usePress must be used inside PressProvider.');
   }
 
-  return actions;
+  return state;
 }

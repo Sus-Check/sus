@@ -1,6 +1,7 @@
 import { RegistrationMark } from '@/components/marks';
 import { TextArrow } from '@/components/text-arrow';
 import { TextLink } from '@/components/text-link';
+import { XLink } from '@/components/x-link';
 import { getNeighbors, type SitePage } from './pages';
 
 interface PageFootProps {
@@ -32,10 +33,13 @@ export function PageFoot({ page, runsOn = false }: PageFootProps) {
           </TextLink>
         )}
       </nav>
-      <p data-print="text" className="agate mt-5 max-w-prose text-soft">
-        Reports are automated. They are not a safety guarantee or financial advice. SUS
-        Check is independent and not affiliated with any audited project.
-      </p>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+        <p data-print="text" className="agate max-w-prose text-soft">
+          Reports are automated. They are not a safety guarantee or financial advice. SUS
+          Check is independent and not affiliated with any audited project.
+        </p>
+        <XLink />
+      </div>
       <div aria-hidden className="mt-10 flex items-center gap-3">
         <span className="label">Cut</span>
         <span className="grow border-t border-dashed border-ink" />

@@ -6,12 +6,19 @@ import { useMotion } from '@/features/motion/use-setting';
 import { usePress } from '@/features/press/press-provider';
 import { SlugTool } from './slug-tool';
 
-/** Shows every page of the site on the press. */
+/** Shows every page of the site on the press, or puts them away. */
 export function PressViewTool() {
-  const { openPressView } = usePress();
+  const { frontPage, openPressView, closePressView } = usePress();
+  const isOpen = frontPage !== null;
 
   return (
-    <SlugTool icon={Newspaper} name="Press view" onClick={openPressView}>
+    <SlugTool
+      icon={Newspaper}
+      name="Press view"
+      isPressed={isOpen}
+      isFilled={isOpen}
+      onClick={isOpen ? closePressView : openPressView}
+    >
       <b className="uppercase">Press</b> view
     </SlugTool>
   );

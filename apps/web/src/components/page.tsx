@@ -59,14 +59,16 @@ export function Page({ children, ...opener }: PageProps) {
 }
 
 interface SectionProps {
+  /** Lets links on the same page go to this section. */
+  id?: string;
   title: string;
   action?: ReactNode;
   children: ReactNode;
 }
 
-export function Section({ title, action, children }: SectionProps) {
+export function Section({ id, title, action, children }: SectionProps) {
   return (
-    <section>
+    <section id={id}>
       <header className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 data-print="headline" className="headline registers text-4xl lg:text-5xl">
           {title}

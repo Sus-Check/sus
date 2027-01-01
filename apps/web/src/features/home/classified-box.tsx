@@ -18,14 +18,14 @@ export function ClassifiedBox() {
         <Halftone scene="bell" color="yellow" className="aspect-[90/26] sm:col-span-2" />
         <Notice title="Auditors wanted">
           {formatTokenAmount(PRICES.findingBounty)} for each approved finding.{' '}
-          <TextLink href="/submit">Submit one</TextLink>
+          <TextLink href="/submit">Report one</TextLink>
         </Notice>
         <Notice title="Free scans">
           Every contract on Robinhood Chain. No wallet needed.
         </Notice>
         <Notice title="Badges">
           For projects with a report. The badge always links to the full result.{' '}
-          <TextLink href="/project-audit">Audit your project</TextLink>
+          <TextLink href="/project-audit">Audit my project</TextLink>
         </Notice>
         <Notice title="Not for sale">Scores. A payment never changes one.</Notice>
         <Notice title="Network fee">About {NETWORK_FEE} for each payment.</Notice>

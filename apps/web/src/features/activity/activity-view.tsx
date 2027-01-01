@@ -38,8 +38,8 @@ export function ActivityView() {
           <SubmissionTable submissions={submissions} />
         ) : (
           <EmptyActivity
-            message="You have not submitted a finding."
-            action="Submit a finding"
+            message="You have not reported a finding."
+            action="Report a finding"
             href="/submit"
           />
         )}

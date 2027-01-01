@@ -2,50 +2,113 @@
 
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { classNames } from '@/components/class-names';
-import { getPageForPath, SITE_PAGES } from '@/features/layout/pages';
+import { useContents } from '@/features/layout/contents-provider';
+import { SITE_PAGES, type SitePage } from '@/features/layout/pages';
+import { usePress } from './press-provider';
 import { PressStage } from './press-stage';
 import type { PressViewer } from './press-viewer';
 import { useWindowSize } from './use-window-size';
 
-interface PressViewProps {
-  onClose: () => void;
+interface PressViewDialogProps {
+  page: SitePage;
 }
+
+/** The parts of the document that rest behind the view. The bottom bar is not one. */
+const COVERED_PARTS = '[data-sheet], a[href="#content"]';
 
 const CONTROL_STYLE =
   'agate inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-4 font-bold transition-colors -outline-offset-4';
 const DARK_CONTROL_STYLE = 'border-white/70 text-white hover:bg-white/20';
 
-/** Every page of the site on the press. Drag to run it, tap to read. */
-export function PressView({ onClose }: PressViewProps) {
+/** Every page of the site on the press, above the bottom bar. */
+export function PressView() {
+  const { frontPage } = usePress();
+  return frontPage && <PressViewDialog page={frontPage} />;
+}
+
+/** Keeps the page behind the view still and out of the tab order. */
+function setCovered(isCovered: boolean): void {
+  document.querySelectorAll<HTMLElement>(COVERED_PARTS).forEach((part) => {
+    part.inert = isCovered;
+  });
+}
+
+/** Drag to run the press, tap to read. Not modal, so that the bottom bar still works. */
+function PressViewDialog({ page }: PressViewDialogProps) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const viewerRef = useRef<PressViewer>(null);
+  const openerRef = useRef<Element>(null);
   const { width, height } = useWindowSize();
-  const [pageIndex, setPageIndex] = useState(() =>
-    SITE_PAGES.indexOf(getPageForPath(window.location.pathname)),
+  const { closePressView, setFrontPage } = usePress();
+  const contents = useContents();
+
+  const showPage = useCallback(
+    (index: number) => {
+      const nextPage = SITE_PAGES[index];
+
+      if (nextPage) {
+        setFrontPage(nextPage);
+      }
+    },
+    [setFrontPage],
   );
-  const page = SITE_PAGES[pageIndex];
 
   // The stage measures its canvas in an effect, so the dialog has to be open before it.
-  useLayoutEffect(() => dialogRef.current?.showModal(), []);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    openerRef.current = document.activeElement;
+    dialog?.show();
+    setCovered(true);
+
+    return () => {
+      dialog?.close();
+      setCovered(false);
+    };
+  }, []);
+
+  // React puts the focus back while it removes the view, so this has to come later.
+  useEffect(
+    () => () => {
+      if (openerRef.current instanceof HTMLElement) {
+        openerRef.current.focus({ preventScroll: true });
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented) {
+        return;
+      }
+
+      if (contents.isOpen) {
+        contents.close();
+      } else {
+        closePressView();
+      }
+    }
+
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [contents, closePressView]);
 
   function readPage() {
-    onClose();
-    router.push(page?.href ?? '/');
+    contents.close();
+    closePressView();
+    router.push(page.href);
   }
 
   return (
     <dialog
       ref={dialogRef}
       aria-label="Press view"
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
+      data-press-view
       data-lenis-prevent
-      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-press text-white"
+      className="fixed inset-x-0 top-0 bottom-12 z-[25] m-0 h-auto max-h-none w-full max-w-none overflow-hidden overscroll-none bg-press text-white"
     >
       <div className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto]">
         <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-8">
@@ -55,7 +118,7 @@ export function PressView({ onClose }: PressViewProps) {
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={closePressView}
             className={classNames(CONTROL_STYLE, DARK_CONTROL_STYLE)}
           >
             Close
@@ -65,8 +128,8 @@ export function PressView({ onClose }: PressViewProps) {
         <PressStage
           key={`${width} ${height}`}
           viewerRef={viewerRef}
-          startIndex={pageIndex}
-          onPageChange={setPageIndex}
+          startIndex={SITE_PAGES.indexOf(page)}
+          onPageChange={showPage}
           onTap={readPage}
         />
         <div className="flex justify-center gap-1.5 border-t border-white/25 px-4 py-3">
@@ -86,7 +149,7 @@ export function PressView({ onClose }: PressViewProps) {
               'min-w-52 border-[#eeeae3] bg-[#eeeae3] text-[#2d2926] hover:bg-white',
             )}
           >
-            Read {page?.tag.toLowerCase()} · {page?.title}
+            Read {page.tag.toLowerCase()} · {page.title}
           </button>
           <button
             type="button"

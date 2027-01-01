@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { getPageForPath } from '@/features/layout/pages';
+import { getPageForPath, getTabTitle } from '@/features/layout/pages';
 
 export function createPageMetadata(href: string): Metadata {
-  const { documentTitle } = getPageForPath(href);
+  const title = getTabTitle(getPageForPath(href));
 
   return {
-    ...(documentTitle && { title: documentTitle }),
+    ...(title && { title }),
     alternates: { canonical: href },
   };
 }

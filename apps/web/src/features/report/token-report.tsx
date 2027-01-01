@@ -4,7 +4,6 @@ import { calculateScore } from '@sus/core';
 import { ButtonLink } from '@/components/button';
 import { Box } from '@/components/box';
 import { DetailList } from '@/components/detail-list';
-import { Notice } from '@/components/notice';
 import { Page, Section } from '@/components/page';
 import { ScoreMeter } from '@/components/score';
 import { TextLink } from '@/components/text-link';
@@ -12,6 +11,7 @@ import type { TokenReports } from '@/data/reports';
 import { ClaimList } from './claim-list';
 import { FindingList } from './finding-list';
 import { HistoryList } from './history-list';
+import { FINDINGS_ID } from './report-actions';
 import { ReportHeader } from './report-header';
 import { UnflaggedChecks } from './unflagged-checks';
 import { useCurrentReport } from './use-current-report';
@@ -34,22 +34,10 @@ export function TokenReport({ reports }: { reports: TokenReports }) {
     <article className="py-6">
       <ReportHeader report={report} openRequest={openRequest} />
 
-      {report.staleReason && (
-        <div className="mt-8">
-          <Notice
-            title="This report is out of date"
-            action={<ButtonLink href={`/scan/${report.address}`}>Scan again</ButtonLink>}
-          >
-            {report.staleReason}
-          </Notice>
-        </div>
-      )}
-
       <div className="mt-10 grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">
         <section aria-label="SUS Score">
           <ScoreMeter score={calculateScore(report)} />
           <p className="mt-4">
-            Higher means more suspicious.{' '}
             <TextLink href="/methodology">See how the score works</TextLink>
           </p>
         </section>
@@ -60,10 +48,11 @@ export function TokenReport({ reports }: { reports: TokenReports }) {
 
       <div className="mt-16 space-y-16">
         <Section
+          id={FINDINGS_ID}
           title="Findings"
           action={
             <TextLink href={`/submit?address=${report.address}`}>
-              Submit a finding
+              Report a finding
             </TextLink>
           }
         >

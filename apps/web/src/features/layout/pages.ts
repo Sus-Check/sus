@@ -15,8 +15,8 @@ export const PAGE_OPENERS = {
     style: 'slab',
   },
   queue: {
-    title: 'Queue',
-    description: 'Paid audits, in the order they run',
+    title: 'Deep audit',
+    description: 'Have every line of a contract read',
     style: 'outline',
   },
   ledger: {
@@ -34,11 +34,11 @@ export const PAGE_OPENERS = {
 export interface SitePage {
   tag: string;
   title: string;
-  /** Title of the browser tab. The front page uses the site name. */
-  documentTitle?: string;
   href: string;
   summary: string;
   color: InkColor;
+  /** Keeps the page under "More" in the menu. */
+  isRecord?: boolean;
   /** Other paths that belong to this page. */
   childPaths?: string[];
 }
@@ -47,7 +47,7 @@ export interface SitePage {
 export const SITE_PAGES: readonly SitePage[] = [
   {
     tag: 'Page 1',
-    title: 'Front page',
+    title: 'Check token',
     href: '/',
     summary: 'Check a contract before you buy',
     color: 'ink',
@@ -55,8 +55,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   },
   {
     tag: 'Page 2',
-    title: 'Leaderboard',
-    documentTitle: 'Leaderboard',
+    title: PAGE_OPENERS.leaderboard.title,
     href: '/leaderboard',
     summary: 'Every audited token by SUS Score',
     color: 'cyan',
@@ -64,46 +63,47 @@ export const SITE_PAGES: readonly SitePage[] = [
   },
   {
     tag: 'Page 3',
-    title: 'Queue',
-    documentTitle: 'Audit queue',
+    title: PAGE_OPENERS.queue.title,
     href: '/queue',
-    summary: 'Paid audits, in the order they run',
+    summary: 'Request one, or follow the queue',
     color: 'magenta',
     childPaths: ['/request'],
   },
   {
     tag: 'Page 4',
-    title: 'Ledger',
-    documentTitle: 'Ledger',
+    title: PAGE_OPENERS.ledger.title,
     href: '/ledger',
     summary: 'Every payment, bounty, and bond',
     color: 'yellow',
+    isRecord: true,
   },
   {
     tag: 'Page 5',
-    title: 'Bounties',
-    documentTitle: 'Submit a finding',
+    title: 'Report a finding',
     href: '/submit',
-    summary: 'Find what the scan missed',
+    summary: 'Earn a bounty for what the scan missed',
     color: 'navy',
   },
   {
     tag: 'Page 6',
-    title: 'Projects',
-    documentTitle: 'Audit your project',
+    title: 'Audit my project',
     href: '/project-audit',
-    summary: 'Audit your own contract',
+    summary: 'Get a public report and a badge',
     color: 'green',
   },
   {
     tag: 'Last page',
-    title: 'Methodology',
-    documentTitle: 'Methodology',
+    title: PAGE_OPENERS.methodology.title,
     href: '/methodology',
     summary: 'How a contract gets its score',
     color: 'rust',
+    isRecord: true,
   },
 ];
+
+/** What readers come to do. The other pages keep the records. */
+export const MAIN_PAGES = SITE_PAGES.filter((page) => !page.isRecord);
+export const RECORD_PAGES = SITE_PAGES.filter((page) => page.isRecord);
 
 const FRONT_PAGE = SITE_PAGES[0] as SitePage;
 
@@ -114,6 +114,11 @@ function ownsPath(page: SitePage, pathname: string): boolean {
 
 export function getPageForPath(pathname: string): SitePage {
   return SITE_PAGES.find((page) => ownsPath(page, pathname)) ?? FRONT_PAGE;
+}
+
+/** Title of the browser tab, without the site name. The front page has only that name. */
+export function getTabTitle(page: SitePage): string | undefined {
+  return page === FRONT_PAGE ? undefined : page.title;
 }
 
 /** True for the pages that share one long strip of paper. */

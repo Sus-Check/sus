@@ -1,4 +1,4 @@
-import { SLUG_BAR_HEIGHT } from '@/features/motion/paper-curl';
+import { SLUG_BAR_HEIGHT } from '@/features/layout/slug-bar-height';
 import { getSections } from '@/features/paper/sections';
 import { TAKEOVER } from './join-path';
 import type { PressRoll, PressScene, PressSize } from './press-scene';

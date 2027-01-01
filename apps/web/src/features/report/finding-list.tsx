@@ -1,4 +1,4 @@
-import { getCheck, type Address, type Finding } from '@sus/core';
+import { getCheck, sortBySeverity, type Address, type Finding } from '@sus/core';
 import { SeverityBadge } from '@/components/badge';
 import { EvidenceView } from './evidence-view';
 
@@ -7,12 +7,9 @@ interface FindingListProps {
   findings: Finding[];
 }
 
-const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low'] as const;
-
-function sortBySeverity(findings: Finding[]): Finding[] {
-  return SEVERITY_ORDER.flatMap((severity) =>
-    findings.filter((finding) => finding.severity === severity),
-  );
+/** Address of a finding inside its report, for links to the evidence. */
+export function getFindingAnchor(finding: Finding): string {
+  return `finding-${finding.id}`;
 }
 
 export function FindingList({ address, findings }: FindingListProps) {
@@ -29,6 +26,7 @@ export function FindingList({ address, findings }: FindingListProps) {
       {sortBySeverity(findings).map((finding) => (
         <li
           key={finding.id}
+          id={getFindingAnchor(finding)}
           className="grid gap-x-6 gap-y-3 py-5 md:grid-cols-[7.5rem_1fr_1fr]"
         >
           <div>

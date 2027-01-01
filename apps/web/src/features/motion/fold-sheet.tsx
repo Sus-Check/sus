@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { clamp, easeInOut } from './easing';
-import { SLUG_BAR_HEIGHT } from './paper-curl';
+import { SLUG_BAR_HEIGHT } from '@/features/layout/slug-bar-height';
 import { onScroll } from './scroll-signal';
 import { useMotion } from './use-setting';
 

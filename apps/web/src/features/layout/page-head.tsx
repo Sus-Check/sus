@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { classNames } from '@/components/class-names';
 import { CropMarks } from '@/components/marks';
-import { TextArrow } from '@/components/text-arrow';
-import { TextLink } from '@/components/text-link';
 import { INK_FILLS } from '@/components/tone';
+import { XLink } from '@/components/x-link';
+import { CheckButton } from '@/features/scan/check-button';
+import { HeaderSearch } from '@/features/scan/header-search';
 import { WalletButton } from '@/features/wallet/wallet-button';
 import { MenuButton } from './menu-button';
 import { NavigationLinks } from './navigation-links';
@@ -27,20 +28,23 @@ export function PageHead({ page, hasFolio }: PageHeadProps) {
         <div className="lg:hidden">
           <MenuButton />
         </div>
-        <WalletButton />
+        <div className="flex items-center gap-2">
+          <XLink />
+          <WalletButton />
+        </div>
       </div>
       {hasFolio && (
-        <div className="agate flex items-end justify-between border-b border-rule pt-1 pb-3">
+        <div className="agate flex items-center justify-between gap-4 border-b border-rule pt-1 pb-3">
           <Link href="/" className="font-masthead text-3xl font-bold tracking-[-0.03em]">
             SUS Check
           </Link>
           <span className="hidden sm:block">
             {page.tag} · {page.title}
           </span>
-          <TextLink href="/">
-            <TextArrow direction="back" />
-            Front page
-          </TextLink>
+          <HeaderSearch className="hidden w-80 md:flex lg:w-96" />
+          <div className="md:hidden">
+            <CheckButton />
+          </div>
         </div>
       )}
     </div>

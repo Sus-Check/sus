@@ -4,7 +4,7 @@ import { classNames } from '@/components/class-names';
 import { INK_FILLS } from '@/components/tone';
 import { network } from '@/data/network';
 import { CONTENTS_PANEL_ID } from './contents-provider';
-import { SITE_PAGES, type SitePage } from './pages';
+import { MAIN_PAGES, RECORD_PAGES, type SitePage } from './pages';
 import { MotionTool } from './press-tools';
 
 interface ContentsPanelProps {
@@ -22,6 +22,8 @@ export function ContentsPanel({ isOpen, activePage, onNavigate }: ContentsPanelP
     }
   }, [isOpen]);
 
+  const links = { activePage, onNavigate };
+
   return (
     <nav
       ref={panelRef}
@@ -37,25 +39,55 @@ export function ContentsPanel({ isOpen, activePage, onNavigate }: ContentsPanelP
         <span className="label">In this edition</span>
         <span>{network.name}</span>
       </p>
-      <ul className="border-t border-rule lg:grid lg:grid-cols-7 lg:border-t-0 lg:px-9 lg:pb-3">
-        {SITE_PAGES.map((page, order) => (
-          <li
-            key={page.href}
-            style={{ '--order': order } as CSSProperties}
-            className="border-b border-rule lg:border-r lg:border-b-0"
-          >
-            <ContentsLink
-              page={page}
-              isActive={page === activePage}
-              onNavigate={onNavigate}
-            />
-          </li>
-        ))}
-      </ul>
+      <div className="border-t border-rule lg:grid lg:grid-cols-[5fr_2fr] lg:border-t-0 lg:px-9 lg:pb-3">
+        <ContentsGroup pages={MAIN_PAGES} className="lg:grid-cols-5" {...links} />
+        <p className="label px-4 pt-5 pb-2 md:px-8 lg:hidden">More</p>
+        <ContentsGroup
+          pages={RECORD_PAGES}
+          firstOrder={MAIN_PAGES.length}
+          className="border-t border-rule lg:grid-cols-2 lg:border-t-0"
+          {...links}
+        />
+      </div>
       <div className="grid border-b border-rule lg:hidden">
         <MotionTool />
       </div>
     </nav>
+  );
+}
+
+interface ContentsGroupProps {
+  pages: readonly SitePage[];
+  /** Place of the first page in the order in which the links appear. */
+  firstOrder?: number;
+  activePage: SitePage;
+  onNavigate: () => void;
+  className: string;
+}
+
+function ContentsGroup({
+  pages,
+  firstOrder = 0,
+  activePage,
+  onNavigate,
+  className,
+}: ContentsGroupProps) {
+  return (
+    <ul className={classNames('lg:grid', className)}>
+      {pages.map((page, index) => (
+        <li
+          key={page.href}
+          style={{ '--order': firstOrder + index } as CSSProperties}
+          className="border-b border-rule lg:border-r lg:border-b-0"
+        >
+          <ContentsLink
+            page={page}
+            isActive={page === activePage}
+            onNavigate={onNavigate}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }
 

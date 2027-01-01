@@ -54,7 +54,6 @@ export async function loadPages(
 ): Promise<void> {
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
-  frame.tabIndex = -1;
   frame.style.cssText = `position:fixed;left:-200vw;top:0;border:0;width:${window.innerWidth}px;height:${window.innerHeight}px`;
 
   const loaded = new Promise((resolve) => frame.addEventListener('load', resolve));

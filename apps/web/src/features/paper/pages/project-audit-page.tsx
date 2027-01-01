@@ -4,7 +4,7 @@ import { ProjectAuditForm } from '@/features/requests/project-audit-form';
 
 export function ProjectAuditPage() {
   return (
-    <Desk {...PAGE_DESKS.projects}>
+    <Desk {...PAGE_DESKS.project}>
       <ProjectAuditForm />
     </Desk>
   );

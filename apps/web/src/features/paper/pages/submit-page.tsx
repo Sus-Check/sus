@@ -4,7 +4,7 @@ import { SubmissionDesk } from '@/features/submissions/submission-desk';
 
 export function SubmitPage() {
   return (
-    <Desk {...PAGE_DESKS.bounties}>
+    <Desk {...PAGE_DESKS.finding}>
       <SubmissionDesk />
     </Desk>
   );

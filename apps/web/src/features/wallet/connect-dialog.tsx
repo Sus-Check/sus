@@ -36,7 +36,7 @@ export function ConnectDialog({ onClose }: ConnectDialogProps) {
   return (
     <Dialog label="Wallet" title="Connect a wallet" onClose={onClose}>
       <p className="mb-5">
-        You need a wallet only to pay for an audit or submit a finding. Reports are free
+        You need a wallet only to pay for an audit or report a finding. Reports are free
         to read.
       </p>
       <ul className="space-y-2">

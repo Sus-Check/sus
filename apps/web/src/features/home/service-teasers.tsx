@@ -7,11 +7,10 @@ import { JumpLink } from '@/components/text-link';
 import type { InkColor } from '@/components/tone';
 import { getLanePrice, PRICES } from '@/data/pricing';
 import { Halftone } from '@/features/halftone/halftone';
+import { getPageForPath } from '@/features/layout/pages';
 import type { SceneName } from '@/features/halftone/scenes';
 
 interface Teaser {
-  name: string;
-  tag: string;
   headingStyle: HeadingStyle;
   color: InkColor;
   picture: { scene: SceneName; color: InkColor };
@@ -23,8 +22,6 @@ interface Teaser {
 
 const TEASERS: Teaser[] = [
   {
-    name: 'Queue',
-    tag: 'Page 3',
     headingStyle: 'outline',
     color: 'magenta',
     picture: { scene: 'audit', color: 'yellow' },
@@ -34,25 +31,21 @@ const TEASERS: Teaser[] = [
     href: '/request',
   },
   {
-    name: 'Bounties',
-    tag: 'Page 5',
     headingStyle: 'slab',
     color: 'cyan',
     picture: { scene: 'finding', color: 'cyan' },
     headline: 'Find what the scan missed',
     text: `An approved finding earns ${formatTokenAmount(PRICES.findingBounty)}. Bring the code line or transaction that proves it.`,
-    action: 'Submit a finding',
+    action: 'Report a finding',
     href: '/submit',
   },
   {
-    name: 'Projects',
-    tag: 'Page 6',
     headingStyle: 'leaded',
     color: 'green',
     picture: { scene: 'stamp', color: 'green' },
     headline: 'Show your own report',
     text: 'Pay for an audit of your contract and get a badge that links to the result, whatever the score.',
-    action: 'Audit your project',
+    action: 'Audit my project',
     href: '/project-audit',
   },
 ];
@@ -63,8 +56,8 @@ export function ServiceTeasers() {
       {TEASERS.map((teaser) => (
         <article key={teaser.href} className="md:px-5 md:first:pl-0 md:last:pr-0">
           <SectionHeading
-            title={teaser.name}
-            tag={teaser.tag}
+            title={getPageForPath(teaser.href).title}
+            tag={getPageForPath(teaser.href).tag}
             color={teaser.color}
             style={teaser.headingStyle}
           />

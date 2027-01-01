@@ -90,7 +90,7 @@ export async function FrontPage() {
               code or transaction behind every finding.
             </p>
             <div className="bg-paper p-3 text-ink">
-              <AddressSearch publishedAddresses={tokens.map((token) => token.address)} />
+              <AddressSearch />
             </div>
           </Banner>
 

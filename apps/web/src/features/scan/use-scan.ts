@@ -24,7 +24,7 @@ export function useScan(address: Address) {
         if (isActive) {
           setCompleted(count);
         }
-      });
+      }, address);
 
       if (!isActive) {
         return;
