@@ -50,6 +50,18 @@ importers:
         specifier: ^2.21.0
         version: 2.58.19(typescript@6.0.3)(zod@4.6.7)
 
+  apps/mcp:
+    dependencies:
+      '@sus/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+
+  apps/telegram-bot:
+    dependencies:
+      '@sus/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+
   apps/web:
     dependencies:
       '@fontsource-variable/newsreader':
@@ -119,6 +131,12 @@ importers:
       viem:
         specifier: ^2.21.0
         version: 2.58.19(typescript@6.0.3)(zod@4.6.7)
+
+  apps/x-bot:
+    dependencies:
+      '@sus/core':
+        specifier: workspace:*
+        version: link:../../packages/core
 
   packages/core: {}
 
