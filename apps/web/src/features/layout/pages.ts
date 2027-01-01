@@ -7,7 +7,7 @@ export interface PageOpenerContent {
   style: HeadingStyle;
 }
 
-/** Openers that also show at the foot of the page before, where the paper runs on. */
+/** The name of each page, as it is printed at the top. */
 export const PAGE_OPENERS = {
   leaderboard: {
     title: 'Leaderboard',
@@ -34,6 +34,8 @@ export const PAGE_OPENERS = {
 export interface SitePage {
   tag: string;
   title: string;
+  /** Title of the browser tab. The front page uses the site name. */
+  documentTitle?: string;
   href: string;
   summary: string;
   color: InkColor;
@@ -54,6 +56,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   {
     tag: 'Page 2',
     title: 'Leaderboard',
+    documentTitle: 'Leaderboard',
     href: '/leaderboard',
     summary: 'Every audited token by SUS Score',
     color: 'cyan',
@@ -62,6 +65,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   {
     tag: 'Page 3',
     title: 'Queue',
+    documentTitle: 'Audit queue',
     href: '/queue',
     summary: 'Paid audits, in the order they run',
     color: 'magenta',
@@ -70,6 +74,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   {
     tag: 'Page 4',
     title: 'Ledger',
+    documentTitle: 'Ledger',
     href: '/ledger',
     summary: 'Every payment, bounty, and bond',
     color: 'yellow',
@@ -77,6 +82,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   {
     tag: 'Page 5',
     title: 'Bounties',
+    documentTitle: 'Submit a finding',
     href: '/submit',
     summary: 'Find what the scan missed',
     color: 'navy',
@@ -84,6 +90,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   {
     tag: 'Page 6',
     title: 'Projects',
+    documentTitle: 'Audit your project',
     href: '/project-audit',
     summary: 'Audit your own contract',
     color: 'green',
@@ -91,6 +98,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   {
     tag: 'Last page',
     title: 'Methodology',
+    documentTitle: 'Methodology',
     href: '/methodology',
     summary: 'How a contract gets its score',
     color: 'rust',
@@ -106,4 +114,28 @@ function ownsPath(page: SitePage, pathname: string): boolean {
 
 export function getPageForPath(pathname: string): SitePage {
   return SITE_PAGES.find((page) => ownsPath(page, pathname)) ?? FRONT_PAGE;
+}
+
+/** True for the pages that share one long strip of paper. */
+export function isPaperPath(pathname: string): boolean {
+  return SITE_PAGES.some((page) => page.href === pathname);
+}
+
+/** Changes only when another document opens, not when the reader scrolls on. */
+export function getDocumentKey(pathname: string): string {
+  return isPaperPath(pathname) ? '/' : pathname;
+}
+
+interface Neighbors {
+  previousPage?: SitePage;
+  nextPage?: SitePage;
+}
+
+export function getNeighbors(page: SitePage): Neighbors {
+  const index = SITE_PAGES.indexOf(page);
+
+  return {
+    previousPage: SITE_PAGES.at(index - 1),
+    nextPage: SITE_PAGES[(index + 1) % SITE_PAGES.length],
+  };
 }

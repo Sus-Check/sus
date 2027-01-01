@@ -1,13 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Suspense, type ReactNode } from 'react';
-import { Loading } from '@/components/loading';
+import type { ReactNode } from 'react';
 import { getSiteUrl } from '@/data/site';
 import { ContentsProvider } from '@/features/layout/contents-provider';
-import { SiteFooter } from '@/features/layout/site-footer';
-import { SiteHeader } from '@/features/layout/site-header';
 import { SlugBar } from '@/features/layout/slug-bar';
 import { PageMotion } from '@/features/motion/page-motion';
-import { PagePrinting } from '@/features/motion/page-printing';
 import { editionSetting, motionSetting } from '@/features/motion/settings';
 import { PressProvider } from '@/features/press/press-provider';
 import { PRESS_SCRIPT } from '@/features/press/press-script';
@@ -46,16 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <ContentsProvider>
                 <PageMotion />
                 <div data-sheet className="overflow-x-clip bg-paper">
-                  <div className="mx-auto max-w-[96rem]">
-                    <SiteHeader />
-                    <main id="content" className="px-4 md:px-8 lg:px-12">
-                      <Suspense fallback={<Loading />}>
-                        {children}
-                        <PagePrinting />
-                      </Suspense>
-                    </main>
-                    <SiteFooter />
-                  </div>
+                  {children}
                 </div>
                 <SlugBar />
               </ContentsProvider>

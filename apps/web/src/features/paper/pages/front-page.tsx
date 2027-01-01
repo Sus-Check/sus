@@ -36,7 +36,7 @@ function listCorrections(report: Report): Correction[] {
     .map((claim) => ({ tokenName: report.name, claim }));
 }
 
-export default async function HomePage() {
+export async function FrontPage() {
   const [tokens, requests, ledger, puzzles] = await Promise.all([
     listTokens(),
     listPublicRequests(),

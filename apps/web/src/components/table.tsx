@@ -24,11 +24,11 @@ function getCellStyle(isSecondary: boolean | undefined): string {
 
 export function Table<Row>({ caption, columns, rows, getRowKey }: TableProps<Row>) {
   return (
-    <div data-print="text" className="overflow-x-auto">
+    <div className="overflow-x-auto">
       <table className="agate w-full text-left">
         <caption className="sr-only">{caption}</caption>
         <thead className="border-t-[3px] border-b border-ink">
-          <tr>
+          <tr data-print="text">
             {columns.map((column) => (
               <th
                 key={column.header}
@@ -42,7 +42,7 @@ export function Table<Row>({ caption, columns, rows, getRowKey }: TableProps<Row
         </thead>
         <tbody className="divide-y divide-rule border-b border-rule">
           {rows.map((row) => (
-            <tr key={getRowKey(row)} className="hover:bg-shade">
+            <tr key={getRowKey(row)} data-print="text" className="hover:bg-shade">
               {columns.map((column) => (
                 <td key={column.header} className={getCellStyle(column.isSecondary)}>
                   {column.render(row)}

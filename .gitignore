@@ -52,3 +52,6 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Local evidence screenshots
+docs/evidence/phase-1/screenshots/

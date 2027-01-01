@@ -1,7 +1,7 @@
 import { SITE_PAGES } from '@/features/layout/pages';
 import { clamp } from '@/features/motion/easing';
 import { isMotionOn } from '@/features/motion/settings';
-import { loadPage } from './load-page';
+import { loadPages, wait } from './load-pages';
 import { findPageEnd } from './page-cut';
 import type { PressScene, PressSize } from './press-scene';
 import { RollCanvas } from './roll-canvas';
@@ -119,18 +119,19 @@ export class PressViewer {
   }
 
   private async paintPages(): Promise<void> {
-    for (const index of listNearestFirst(this.options.startIndex)) {
-      if (this.isDisposed) {
-        return;
-      }
+    await loadPages(async (pages) => {
+      for (const index of listNearestFirst(this.options.startIndex)) {
+        const root = pages[index];
 
-      await loadPage(SITE_PAGES[index]?.href ?? '/', (root) => {
-        const height = findPageEnd(root, this.pageLength);
-        this.roll.paint(index, { root, top: 0, height });
-        this.roll.paintCutLine(index);
-        this.scene?.setRoll(this.roll.canvas, this.roll.length);
-      });
-    }
+        if (root && !this.isDisposed) {
+          const height = findPageEnd(root, this.pageLength);
+          this.roll.paint(index, { root, top: 0, height });
+          this.roll.paintCutLine(index);
+          this.scene?.setRoll(this.roll.canvas, this.roll.length);
+          await wait(0);
+        }
+      }
+    });
   }
 
   private draw = (): void => {

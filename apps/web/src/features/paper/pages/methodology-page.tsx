@@ -6,7 +6,6 @@ import {
   type LarpVerdict,
   type Severity,
 } from '@sus/core';
-import type { Metadata } from 'next';
 import { SeverityBadge, VerdictBadge } from '@/components/badge';
 import { DetailList } from '@/components/detail-list';
 import { Page, Section } from '@/components/page';
@@ -14,8 +13,6 @@ import { ScoreScale } from '@/components/score';
 import { Table, type Column } from '@/components/table';
 import { PAGE_OPENERS } from '@/features/layout/pages';
 import { PaperRoll } from '@/features/motion/paper-roll';
-
-export const metadata: Metadata = { title: 'Methodology' };
 
 const CHECK_COLUMNS: Column<(typeof CHECKS)[number]>[] = [
   {
@@ -40,7 +37,7 @@ const GLOSSARY = [
 const SEVERITIES = Object.keys(SEVERITY_POINTS) as Severity[];
 const VERDICTS = Object.keys(VERDICT_POINTS) as LarpVerdict[];
 
-export default function MethodologyPage() {
+export function MethodologyPage() {
   const severityDetails = SEVERITIES.map((severity) => ({
     label: `${severity[0]?.toUpperCase()}${severity.slice(1)} finding`,
     value: (

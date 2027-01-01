@@ -15,6 +15,22 @@
   transition-delay: 0s !important;
 }
 
+/* Extra room between two pages, in which the paper runs through the press. */
+.press-gap {
+  height: 0;
+}
+
+:root[data-motion='on']:not([data-gl='off']) .press-gap {
+  height: 90lvh;
+  border-bottom: 56px solid var(--paper);
+  background: #0c0b0a;
+}
+
+/* Room for the front page to unfold while the reader scrolls. */
+:root[data-motion='on'] .fold-room {
+  padding-bottom: 53vh;
+}
+
 @media screen {
   /* Color plates slip out of line while the page moves fast. */
   .registers {
@@ -45,6 +61,11 @@
   /* Other text prints as bars of ink. See `features/motion/ink-bars.ts`. */
   [data-print]:not([data-print='headline'])[data-plate='waiting'] {
     opacity: 0;
+  }
+
+  /* A field that the reader reaches by keyboard shows at once. */
+  [data-plate='waiting']:focus-within {
+    opacity: 1 !important;
   }
 
   .ink-bars {

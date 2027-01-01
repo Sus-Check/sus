@@ -34,6 +34,13 @@ export interface PressFrame {
   blur?: number;
 }
 
+/** Painted pages on the graphics card. */
+export interface PressRoll {
+  texture: CanvasTexture;
+  /** Height of the whole roll, in pixels. */
+  length: number;
+}
+
 const BLACK = new Color('#0c0b0a');
 const FIELD_OF_VIEW = 35;
 const ROLLER_RADIUS = 34;
@@ -103,16 +110,24 @@ export class PressScene {
     ]);
   }
 
-  /** Loads the painted pages. `length` is the height of the whole roll in pixels. */
-  setRoll(pages: HTMLCanvasElement, length: number): void {
-    const { roll, rollLength } = this.uniforms;
-    roll.value?.dispose();
-
+  /** Loads painted pages. `length` is the height of the whole roll in pixels. */
+  createRoll(pages: HTMLCanvasElement, length: number): PressRoll {
     const texture = new CanvasTexture(pages);
     texture.wrapT = RepeatWrapping;
     texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
-    roll.value = texture;
-    rollLength.value = length;
+    this.renderer.initTexture(texture);
+    return { texture, length };
+  }
+
+  showRoll({ texture, length }: PressRoll): void {
+    this.uniforms.roll.value = texture;
+    this.uniforms.rollLength.value = length;
+  }
+
+  /** Puts other pages on the press and drops the ones before. */
+  setRoll(pages: HTMLCanvasElement, length: number): void {
+    this.uniforms.roll.value?.dispose();
+    this.showRoll(this.createRoll(pages, length));
   }
 
   /** Hangs a second sheet behind the rollers, which fills the dark above them. */
@@ -232,7 +247,7 @@ export class PressScene {
   private addRollers(): void {
     const { width, height } = this.size;
     const steel = new MeshPhongMaterial({
-      color: '#4a4844',
+      color: '#57524a',
       specular: '#fffaf0',
       shininess: 38,
     });

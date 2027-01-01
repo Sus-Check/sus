@@ -28,6 +28,7 @@ export function LanePicker({ value, onChange }: LanePickerProps) {
         {LANES.map((lane) => (
           <label
             key={lane.id}
+            data-print="text"
             className={classNames(
               'flex cursor-pointer gap-3 border p-4',
               value === lane.id ? 'border-ink bg-ink text-paper' : 'border-ink bg-paper',

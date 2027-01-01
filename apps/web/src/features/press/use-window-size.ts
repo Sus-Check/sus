@@ -6,6 +6,10 @@ const RESIZE_DELAY = 200;
 const SMALL_CHANGE = 120;
 
 function readSize() {
+  if (typeof window === 'undefined') {
+    return { width: 0, height: 0 };
+  }
+
   return { width: window.innerWidth, height: window.innerHeight };
 }
 

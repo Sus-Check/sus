@@ -1,14 +1,13 @@
 import { printWithInkBars } from './ink-bars';
 import { onScroll } from './scroll-signal';
 
+/** Share of the screen, from the top, at which an element prints. */
 const ARRIVAL_LINE = 0.92;
+
+export const PRINTED_PARTS = '[data-print]';
 
 /** Screen heights below the fold that open with the sheet, already printed. */
 const PRINTED_IN_FOLD = 1.15;
-
-function isBelowScreen(element: Element): boolean {
-  return element.getBoundingClientRect().top > window.innerHeight * ARRIVAL_LINE;
-}
 
 function opensWithFold(element: Element): boolean {
   const sheet = element.closest('[data-folds]');
@@ -22,11 +21,23 @@ function opensWithFold(element: Element): boolean {
   return distance < window.innerHeight * PRINTED_IN_FOLD;
 }
 
+/** The first screen of a page comes off the press already printed. */
+function comesOffPress(element: Element): boolean {
+  const gap = element.closest('[data-page]')?.previousElementSibling;
+
+  if (!gap?.clientHeight) {
+    return false;
+  }
+
+  const top = element.getBoundingClientRect().top - gap.getBoundingClientRect().bottom;
+  return top < window.innerHeight;
+}
+
 /**
- * Holds back every `data-print` element below the screen, then prints it when it
- * arrives. Headlines print one color plate at a time, and all other text as ink bars.
+ * Holds back the elements below the screen, then prints each one when it arrives.
+ * Headlines print one color plate at a time, and all other text as ink bars.
  */
-export function printOnScroll(): () => void {
+export function printOnScroll(elements: HTMLElement[]): () => void {
   const running = new Set<() => void>();
   /** Elements that arrived on a folding sheet. They print when it lies flat again. */
   const delayed = new Set<HTMLElement>();
@@ -74,13 +85,16 @@ export function printOnScroll(): () => void {
     }
   });
 
-  const elements = document.querySelectorAll<HTMLElement>('main [data-print]');
+  function isBelowScreen(element: Element): boolean {
+    return element.getBoundingClientRect().top > window.innerHeight * ARRIVAL_LINE;
+  }
 
-  elements.forEach((element) => {
-    if (isBelowScreen(element) && !opensWithFold(element)) {
-      element.dataset.plate = 'waiting';
-      observer.observe(element);
-    }
+  const isHeldBack = (element: Element) =>
+    isBelowScreen(element) && !opensWithFold(element) && !comesOffPress(element);
+
+  elements.filter(isHeldBack).forEach((element) => {
+    element.dataset.plate = 'waiting';
+    observer.observe(element);
   });
 
   return () => {

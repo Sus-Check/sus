@@ -43,7 +43,9 @@ function paintElement(painter: Painter, element: Element): void {
   const style = painter.view.getComputedStyle(element);
   const box = locate(painter, element.getBoundingClientRect());
 
-  if (isInvisible(style, box) || isOutside(painter, box)) {
+  const isWaiting = element.getAttribute('data-plate') === 'waiting';
+
+  if ((isInvisible(style, box) && !isWaiting) || isOutside(painter, box)) {
     return;
   }
 

@@ -26,17 +26,25 @@ export const PAPER_FRAGMENT_SHADER = `
 
   const int SAMPLES = 16;
 
-  void main() {
+  vec3 readRoll(float offset) {
+    float place = (travel + vPlace.y + offset) / rollLength;
+    return texture2D(roll, vec2(vPlace.x, 1.0 - place)).rgb;
+  }
+
+  vec3 readSmeared() {
     vec3 color = vec3(0.0);
     float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
 
     for (int index = 0; index < SAMPLES; index += 1) {
       float offset = (float(index) + grain) / float(SAMPLES) - 0.5;
-      float place = (travel + vPlace.y + offset * blur) / rollLength;
-      color += texture2D(roll, vec2(vPlace.x, 1.0 - place)).rgb;
+      color += readRoll(offset * blur);
     }
 
-    color /= float(SAMPLES);
+    return color / float(SAMPLES);
+  }
+
+  void main() {
+    vec3 color = blur > 0.5 ? readSmeared() : readRoll(0.0);
 
     float light = 0.72 + 0.34 * abs(vFacing.z) - 0.55 * smoothstep(0.0, reach, vDepth);
     gl_FragColor = vec4(color * mix(1.0, light, shade), 1.0);

@@ -5,8 +5,7 @@ import { Button } from '@/components/button';
 import { useSession } from '@/features/session/use-session';
 import { useWalletActions } from './wallet-provider';
 
-/** Submits a paid form once a wallet is connected to the right network. */
-export function WalletSubmitButton({ children }: { children: ReactNode }) {
+function SubmitButton({ children }: { children: ReactNode }) {
   const { wallet } = useSession();
   const { openWallet, switchNetwork } = useWalletActions();
 
@@ -19,4 +18,13 @@ export function WalletSubmitButton({ children }: { children: ReactNode }) {
   }
 
   return <Button type="submit">{children}</Button>;
+}
+
+/** Submits a paid form once a wallet is connected to the right network. */
+export function WalletSubmitButton({ children }: { children: ReactNode }) {
+  return (
+    <div data-print="text">
+      <SubmitButton>{children}</SubmitButton>
+    </div>
+  );
 }

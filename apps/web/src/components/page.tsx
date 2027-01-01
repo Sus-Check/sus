@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PageTitle } from '@/features/paper/page-title';
 import { classNames } from './class-names';
 import type { HeadingStyle } from './section-heading';
 
@@ -13,8 +14,6 @@ interface PageOpenerProps {
   description?: string;
   action?: ReactNode;
   style?: HeadingStyle;
-  /** Tag for the title. Use `p` when it does not name the current page. */
-  as?: 'h1' | 'p';
 }
 
 /** The name of a page, set as large as the column allows. */
@@ -23,7 +22,6 @@ export function PageOpener({
   description,
   action,
   style = 'slab',
-  as: Title = 'h1',
 }: PageOpenerProps) {
   return (
     <header
@@ -32,20 +30,22 @@ export function PageOpener({
         OPENER_STYLES[style],
       )}
     >
-      <Title className="headline registers print-in text-[clamp(4rem,12vw,11rem)] leading-[0.86]">
+      <PageTitle className="headline registers print-in text-[clamp(4rem,12vw,11rem)] leading-[0.86]">
         {title}
-      </Title>
+      </PageTitle>
       <div className="space-y-4 lg:pb-2">
         {description && (
-          <p className="headline max-w-xl text-3xl lg:text-5xl">{description}</p>
+          <p data-print="text" className="headline max-w-xl text-3xl lg:text-5xl">
+            {description}
+          </p>
         )}
-        {action}
+        {action && <div data-print="text">{action}</div>}
       </div>
     </header>
   );
 }
 
-interface PageProps extends Omit<PageOpenerProps, 'as'> {
+interface PageProps extends PageOpenerProps {
   children: ReactNode;
 }
 

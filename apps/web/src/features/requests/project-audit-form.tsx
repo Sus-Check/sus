@@ -68,7 +68,7 @@ export function ProjectAuditForm() {
         placeholder="@project…"
         hint="Optional."
       />
-      <p>
+      <p data-print="text">
         The audit costs {formatTokenAmount(PRICES.projectAudit)} before your tier
         discount. Payment never changes the score.
       </p>

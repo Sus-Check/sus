@@ -17,7 +17,7 @@ interface FieldFrameProps extends FieldText {
 
 function FieldFrame({ id, label, hint, error, children }: FieldFrameProps) {
   return (
-    <div>
+    <div data-print="text">
       <label htmlFor={id} className="label mb-2 block">
         {label}
       </label>

@@ -1,13 +1,16 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { getSheet, RollCanvas } from '@/features/press/roll-canvas';
+import { RollCanvas } from '@/features/press/roll-canvas';
 import { clamp } from './easing';
 import { CURL_RADIUS, drawCurl } from './paper-curl';
 import { onScroll } from './scroll-signal';
 import { useEdition, useMotion } from './use-setting';
 
 const REPAINT_DELAY = 400;
+
+/** Screens before the page at which its picture is painted. */
+const NEAR_SCREENS = 2;
 
 /** The reel grows as the reader leaves the end of the page on that side. */
 function getRadius(room: number): number {
@@ -18,11 +21,12 @@ function getRadius(room: number): number {
 export function PaperRoll() {
   const isOn = useMotion() === 'on';
   const edition = useEdition();
+  const holderRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLCanvasElement>(null);
   const bottomRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const root = getSheet();
+    const root = holderRef.current?.closest<HTMLElement>('[data-page]');
     const top = topRef.current;
     const bottom = bottomRef.current;
 
@@ -31,41 +35,46 @@ export function PaperRoll() {
     }
 
     let roll: RollCanvas | undefined;
+    let timer = 0;
 
-    function repaint() {
-      if (root) {
-        roll = new RollCanvas(window.innerWidth, root.offsetHeight, 1);
-        roll.paint(0, { root, top: 0 });
-        window.dispatchEvent(new Event('scroll'));
-      }
+    function repaint(page: HTMLElement) {
+      roll = new RollCanvas(window.innerWidth, page.offsetHeight, 1);
+      roll.paint(0, { root: page, top: 0 });
+      window.dispatchEvent(new Event('scroll'));
     }
 
-    const timer = window.setTimeout(repaint, REPAINT_DELAY);
-    window.addEventListener('resize', repaint);
+    function forget() {
+      roll = undefined;
+      window.dispatchEvent(new Event('scroll'));
+    }
 
-    const stopWatching = onScroll(({ position }) => {
+    const stopWatching = onScroll((scroll) => {
+      const position = scroll.position - root.offsetTop;
+      const isNear = position > -window.innerHeight * NEAR_SCREENS;
+      const end = root.offsetHeight - position - window.innerHeight;
+      const sides = { top: position, bottom: Math.min(end, position) };
+
       if (roll) {
-        const end = roll.length - position - window.innerHeight;
+        const shared = { roll, position };
+        drawCurl({ ...shared, canvas: top, edge: 'top', radius: getRadius(sides.top) });
         drawCurl({
-          canvas: top,
-          roll,
-          edge: 'top',
-          radius: getRadius(position),
-          position,
-        });
-        drawCurl({
+          ...shared,
           canvas: bottom,
-          roll,
           edge: 'bottom',
-          radius: getRadius(end),
-          position,
+          radius: getRadius(sides.bottom),
         });
+      } else if (isNear && !timer) {
+        timer = window.setTimeout(() => {
+          timer = 0;
+          repaint(root);
+        }, REPAINT_DELAY);
       }
     });
+    window.addEventListener('resize', forget);
 
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener('resize', repaint);
+      window.removeEventListener('resize', forget);
       stopWatching();
     };
   }, [isOn, edition]);
@@ -73,7 +82,7 @@ export function PaperRoll() {
   const style = 'no-print pointer-events-none fixed inset-x-0 z-[5] w-full';
 
   return (
-    <div aria-hidden hidden={!isOn}>
+    <div ref={holderRef} aria-hidden hidden={!isOn}>
       <canvas ref={topRef} className={`${style} top-0`} />
       <canvas ref={bottomRef} className={`${style} bottom-12`} />
     </div>

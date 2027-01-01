@@ -1,0 +1,159 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { getPageForPath } from '@/features/layout/pages';
+import { onScroll } from '@/features/motion/scroll-signal';
+import { jumpTo, measurePage } from '@/features/motion/smooth-scroll';
+import { useMotion } from '@/features/motion/use-setting';
+import { findCurrentSection, getSection } from './sections';
+import { OFFSET_STATE } from './start-position-script';
+
+/** Milliseconds without scrolling after which the place is saved. */
+const SAVE_DELAY = 200;
+
+function getSavedOffset(): number {
+  const offset: unknown = window.history.state?.[OFFSET_STATE];
+  return typeof offset === 'number' ? offset : 0;
+}
+
+/** Keeps the place in this history entry, for a reload or a way back. */
+function saveOffset(): void {
+  const section = findCurrentSection();
+
+  if (section) {
+    const offset = Math.round(window.scrollY - section.offsetTop);
+    window.history.replaceState({ ...window.history.state, [OFFSET_STATE]: offset }, '');
+  }
+}
+
+/** Gives the address of the page that the reader has scrolled to. */
+function showAddress(href: string, search: string): void {
+  const { documentTitle } = getPageForPath(href);
+
+  window.history.replaceState(null, '', href + search);
+  document.title = documentTitle ? `${documentTitle} | SUS Check` : 'SUS Check';
+}
+
+function goToSection(href: string): void {
+  const section = getSection(href);
+
+  if (section && isPlacedByScript()) {
+    measurePage();
+    startKeyboardAt(section);
+  } else if (section) {
+    section.focus({ preventScroll: true });
+    jumpTo(section.offsetTop + getSavedOffset());
+  }
+}
+
+/** The first Tab goes to this page, unless the reader is already somewhere. */
+function startKeyboardAt(section: HTMLElement): void {
+  if (section.offsetTop > 0 && document.activeElement === document.body) {
+    section.focus({ preventScroll: true });
+  }
+}
+
+/** True once, when the page has just loaded. The reader may have scrolled since. */
+function isPlacedByScript(): boolean {
+  const { dataset } = document.documentElement;
+  const isPlaced = 'placed' in dataset;
+  delete dataset.placed;
+  return isPlaced;
+}
+
+/** Stays at the same line when fonts change the length of the pages above. */
+function followFonts(): void {
+  const section = findCurrentSection();
+  const top = section?.offsetTop ?? 0;
+
+  void document.fonts.ready.then(() => {
+    const moved = section ? section.offsetTop - top : 0;
+
+    if (moved !== 0) {
+      jumpTo(window.scrollY + moved);
+    }
+  });
+}
+
+/** A link to the page that is already open goes to its top. */
+function returnToTop(event: MouseEvent): void {
+  const link = event.target instanceof Element && event.target.closest('a');
+
+  if (link && link.href === window.location.href && !link.closest('[data-stays]')) {
+    jumpTo(getSection(link.pathname)?.offsetTop ?? 0);
+  }
+}
+
+/** Ties the address to the place on the strip, in both directions. */
+export function PaperPosition() {
+  const pathname = usePathname();
+  const isOn = useMotion() === 'on';
+  const shownHref = useRef<string>(undefined);
+  const wasOn = useRef(isOn);
+  const offset = useRef(0);
+
+  useLayoutEffect(() => {
+    const isFromScroll = shownHref.current === pathname;
+    shownHref.current = pathname;
+
+    if (!isFromScroll) {
+      goToSection(pathname);
+    }
+  }, [pathname]);
+
+  // The room for the press and for the fold comes and goes with the motion.
+  useLayoutEffect(() => {
+    const section = shownHref.current && getSection(shownHref.current);
+
+    if (section && isOn !== wasOn.current) {
+      jumpTo(section.offsetTop + Math.min(offset.current, section.offsetHeight));
+    }
+
+    wasOn.current = isOn;
+  }, [isOn]);
+
+  useEffect(followFonts, []);
+
+  useEffect(() => {
+    document.addEventListener('click', returnToTop);
+    return () => document.removeEventListener('click', returnToTop);
+  }, []);
+
+  useEffect(() => {
+    let saveTimer = 0;
+    /** Options of each page, such as a chosen tab, for when the reader comes back. */
+    const searches = new Map<string, string>();
+    let lastPosition = -1;
+    const stopWatching = onScroll(({ position }) => {
+      // Pages can change length without a scroll, which is not a move of the reader.
+      if (position === lastPosition) {
+        return;
+      }
+
+      lastPosition = position;
+      const section = findCurrentSection();
+      const href = section?.dataset.page;
+
+      if (section && href) {
+        offset.current = position - section.offsetTop;
+      }
+
+      if (href && href !== shownHref.current) {
+        searches.set(window.location.pathname, window.location.search);
+        shownHref.current = href;
+        showAddress(href, searches.get(href) ?? '');
+      }
+
+      window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(saveOffset, SAVE_DELAY);
+    });
+
+    return () => {
+      stopWatching();
+      window.clearTimeout(saveTimer);
+    };
+  }, []);
+
+  return null;
+}

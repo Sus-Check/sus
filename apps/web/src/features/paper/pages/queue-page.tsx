@@ -1,13 +1,10 @@
-import type { Metadata } from 'next';
 import { ButtonLink } from '@/components/button';
 import { Page } from '@/components/page';
 import { listPublicRequests } from '@/data/requests';
 import { RequestQueue } from '@/features/requests/request-queue';
 import { PAGE_OPENERS } from '@/features/layout/pages';
 
-export const metadata: Metadata = { title: 'Audit queue' };
-
-export default async function QueuePage() {
+export async function QueuePage() {
   const publicRequests = await listPublicRequests();
 
   return (

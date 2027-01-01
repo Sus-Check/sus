@@ -1,9 +1,9 @@
-import { getSheet } from './roll-canvas';
+import { getSections } from '@/features/paper/sections';
 
 const CHECK_INTERVAL = 50;
 const LONGEST_WAIT = 5000;
 
-function wait(time: number): Promise<void> {
+export function wait(time: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, time));
 }
 
@@ -48,10 +48,9 @@ async function loadSameFonts(page: Document): Promise<void> {
   await Promise.allSettled(missingFonts.map((font) => font.load()));
 }
 
-/** Opens a page in a hidden frame for as long as it takes to copy it. */
-export async function loadPage(
-  href: string,
-  copy: (root: HTMLElement) => void,
+/** Opens the paper in a hidden frame for as long as it takes to copy its pages. */
+export async function loadPages(
+  copy: (pages: HTMLElement[]) => Promise<void>,
 ): Promise<void> {
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
@@ -59,7 +58,7 @@ export async function loadPage(
   frame.style.cssText = `position:fixed;left:-200vw;top:0;border:0;width:${window.innerWidth}px;height:${window.innerHeight}px`;
 
   const loaded = new Promise((resolve) => frame.addEventListener('load', resolve));
-  frame.src = href;
+  frame.src = '/';
   document.body.append(frame);
   await loaded;
 
@@ -68,11 +67,7 @@ export async function loadPage(
   if (page) {
     await waitUntilPrinted(page);
     await loadSameFonts(page);
-    const root = getSheet(page);
-
-    if (root) {
-      copy(root);
-    }
+    await copy(getSections(page));
   }
 
   frame.remove();

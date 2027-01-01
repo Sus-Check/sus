@@ -15,7 +15,12 @@ interface LinkTabsProps {
 /** Tabs that live in the URL, so a view can be shared and reloaded. */
 export function LinkTabs({ label, tabs }: LinkTabsProps) {
   return (
-    <nav aria-label={label} className="mb-6 flex flex-wrap gap-1.5">
+    <nav
+      data-stays
+      data-print="text"
+      aria-label={label}
+      className="mb-6 flex flex-wrap gap-1.5"
+    >
       {tabs.map((tab) => (
         <Link
           key={tab.href}

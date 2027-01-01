@@ -69,9 +69,8 @@ export class HalftonePlayer {
     this.observer.observe(canvas);
     window.addEventListener('pointermove', this.followPointer, { passive: true });
 
-    if (!isMotionOn()) {
-      this.print(STILL_TIME, 1);
-    }
+    // Also with motion on, because the press copies pictures before they play.
+    this.print(STILL_TIME, 1);
   }
 
   dispose(): void {

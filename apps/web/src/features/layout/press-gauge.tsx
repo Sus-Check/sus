@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { getReadShare, isOnPress } from '@/features/paper/sections';
 import { onScroll } from '@/features/motion/scroll-signal';
 
 const TICK_COUNT = 9;
@@ -15,9 +16,20 @@ export function PressGauge() {
   useEffect(
     () =>
       onScroll(({ speed, progress }) => {
+        const share = getReadShare() ?? progress;
         const pace = Math.abs(speed);
         const isRunning = pace > 12;
         const copies = Math.round((pace * COPIES_PER_PIXEL) / 100) * 100;
+
+        const describe = () => {
+          if (isOnPress()) {
+            return 'On the press';
+          }
+
+          return isRunning
+            ? `${copies.toLocaleString('en-US')} copies an hour`
+            : `${Math.round(share * 100)}% read`;
+        };
 
         needleRef.current?.style.setProperty(
           'width',
@@ -25,9 +37,7 @@ export function PressGauge() {
         );
 
         if (textRef.current) {
-          textRef.current.textContent = isRunning
-            ? `${copies.toLocaleString('en-US')} copies an hour`
-            : `${Math.round(progress * 100)}% read`;
+          textRef.current.textContent = describe();
         }
       }),
     [],

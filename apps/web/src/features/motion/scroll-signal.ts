@@ -19,7 +19,9 @@ let frame = 0;
 function measure(): ScrollState {
   const position = window.scrollY;
   const distance = document.documentElement.scrollHeight - window.innerHeight;
-  const moved = position - lastPosition;
+  const step = position - lastPosition;
+  /** A jump of a whole screen is a new page or a link, not the reader's speed. */
+  const moved = Math.abs(step) < window.innerHeight ? step : 0;
 
   speed += (moved - speed) * SPEED_EASING;
   lastPosition = position;

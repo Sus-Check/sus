@@ -39,6 +39,7 @@ export function StepList({ steps }: { steps: Step[] }) {
       {steps.map((step) => (
         <li
           key={step.title}
+          data-print="text"
           aria-current={step.state === 'active' ? 'step' : undefined}
           className={classNames(
             'grid grid-cols-[1.5rem_1fr_auto] items-center gap-3 py-3',

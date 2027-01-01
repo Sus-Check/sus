@@ -5,7 +5,7 @@ import { PRICES } from '@/data/pricing';
 const BOUNTY = formatTokenAmount(PRICES.findingBounty);
 const BOND = formatTokenAmount(PRICES.findingBond);
 
-/** Desks that also show at the foot of the page before, where the paper runs on. */
+/** The working area of each page that has a form. */
 export const PAGE_DESKS = {
   bounties: {
     label: 'The desk · Bounties',
