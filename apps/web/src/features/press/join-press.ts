@@ -1,12 +1,18 @@
 import { onScroll } from '@/features/motion/scroll-signal';
-import { jumpTo } from '@/features/motion/smooth-scroll';
+import { jumpTo, limitLead } from '@/features/motion/smooth-scroll';
 import { getJoinFrame, TAKEOVER } from './join-path';
 import { getJoinEnd, getJoinStart, JoinRolls, type Join } from './join-rolls';
 import type { PressScene, PressSize } from './press-scene';
 import { getSheet } from './roll-canvas';
 
-/** Milliseconds of rest after which pictures of the next pages are painted. */
+/** Milliseconds between two steps of painting pictures of the next pages. */
+const PAINT_PAUSE = 100;
+
+/** Milliseconds without scrolling after which the press may be painted while it shows. */
 const REST_TIME = 180;
+
+/** Longest way from the page to the wheel on the press, in screens. It sets the top speed. */
+const LONGEST_LEAD = 0.35;
 
 /** Attributes that change how a page looks: a new picture, and the front page fold. */
 const WATCHED_ATTRIBUTES = ['width', 'data-unfolded'];
@@ -18,7 +24,8 @@ export class JoinPress {
   private readonly changes = new MutationObserver((records) => this.noteChanges(records));
   private scene?: PressScene;
   private rolls?: JoinRolls;
-  private restTimer = 0;
+  private paintTimer = 0;
+  private lastMove = 0;
   private position = window.scrollY;
   private stopWatching?: () => void;
   private isDisposed = false;
@@ -35,7 +42,7 @@ export class JoinPress {
 
   dispose(): void {
     this.isDisposed = true;
-    window.clearTimeout(this.restTimer);
+    window.clearTimeout(this.paintTimer);
     this.changes.disconnect();
     this.stopWatching?.();
     document.removeEventListener('input', this.noteInput);
@@ -65,6 +72,8 @@ export class JoinPress {
     }
 
     this.scene.addBackSheet();
+    // Builds the shaders now, and not when the press first shows.
+    this.scene.render({ view: 1, travel: 0 });
     this.rolls = new JoinRolls(this.scene, this.size);
     this.stopWatching = onScroll(({ position }) => this.follow(position));
     this.changes.observe(sheet, {
@@ -79,6 +88,10 @@ export class JoinPress {
   }
 
   private follow(position: number): void {
+    if (position !== this.position) {
+      this.lastMove = performance.now();
+    }
+
     this.position = position;
     const join = this.findJoin();
 
@@ -88,7 +101,7 @@ export class JoinPress {
       this.show(0);
     }
 
-    this.prepareAtRest();
+    this.prepareSoon();
   }
 
   private findJoin(): Join | undefined {
@@ -130,16 +143,33 @@ export class JoinPress {
     this.holder.style.opacity = String(opacity);
     this.holder.style.visibility = opacity > 0 ? 'visible' : 'hidden';
     this.holder.toggleAttribute('data-running', opacity === 1);
+    limitLead(opacity > 0 ? this.size.height * LONGEST_LEAD : undefined);
   }
 
-  private prepareAtRest(): void {
-    window.clearTimeout(this.restTimer);
-    this.restTimer = window.setTimeout(() => {
-      if (this.rolls?.prepareNext(this.position)) {
+  /** Paints in small steps while the reader scrolls, but never on a press that runs. */
+  private prepareSoon(): void {
+    this.paintTimer ||= window.setTimeout(() => {
+      this.paintTimer = 0;
+
+      if (this.isRunning()) {
+        this.prepareSoon();
+      } else if (this.rolls?.prepareNext(this.position)) {
         this.redraw();
-        this.prepareAtRest();
+        this.prepareSoon();
       }
-    }, REST_TIME);
+    }, PAINT_PAUSE);
+  }
+
+  /** Waits for a pause in the changes, such as typing, before it paints. */
+  private prepareAfterChange(): void {
+    window.clearTimeout(this.paintTimer);
+    this.paintTimer = 0;
+    this.prepareSoon();
+  }
+
+  private isRunning(): boolean {
+    const isMoving = performance.now() - this.lastMove < REST_TIME;
+    return isMoving && Boolean(this.findJoin());
   }
 
   private redraw(): void {
@@ -155,18 +185,18 @@ export class JoinPress {
     this.rolls?.markStale(({ from, to }) =>
       [...places].some((place) => from.contains(place) || to.contains(place)),
     );
-    this.prepareAtRest();
+    this.prepareAfterChange();
   }
 
   private noteInput = (event: Event): void => {
     const field = event.target as Node;
     this.rolls?.markStale(({ from, to }) => from.contains(field) || to.contains(field));
-    this.prepareAtRest();
+    this.prepareAfterChange();
   };
 
   private repaintAll = (): void => {
     this.rolls?.markStale(() => true);
-    this.prepareAtRest();
+    this.prepareAfterChange();
   };
 
   /** Moves on when the keyboard reaches a link that the press covers. */

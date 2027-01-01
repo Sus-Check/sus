@@ -28,6 +28,8 @@ export interface PressFrame {
   view: number;
   /** How far the camera stands back from the sheet, from 0 to 1. */
   distance?: number;
+  /** Side of the press that the camera is on, from 1, the right, to -1, the left. */
+  side?: number;
   /** Position on the roll, in pixels, at the top of the screen. */
   travel: number;
   /** Length of the motion blur, in pixels. */
@@ -152,8 +154,9 @@ export class PressScene {
     this.scene.add(mesh);
   }
 
-  render({ view, travel, distance = 0, blur = 0 }: PressFrame): void {
+  render({ view, travel, distance = 0, side = 1, blur = 0 }: PressFrame): void {
     this.positions.getPoint(view, this.camera.position);
+    this.camera.position.x *= side;
     this.camera.position.z += distance * this.sheetDistance * 0.18;
     this.camera.lookAt(this.targets.getPoint(view));
 

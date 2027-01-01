@@ -1,4 +1,4 @@
-import { clamp, mix } from '@/features/motion/easing';
+import { clamp, mix, smoothStep } from '@/features/motion/easing';
 import type { PressFrame } from './press-scene';
 
 /**
@@ -10,6 +10,12 @@ export const TAKEOVER = 56;
 /** How far the camera goes toward its place low over the paper. */
 const CAMERA_TURN = 0.66;
 const CAMERA_PULL = 0.9;
+
+/** Part of the way in which the camera leaves the page, and again in which it returns. */
+const CAMERA_SHARE = 0.46;
+
+/** Scrolling in which the paper slows down, as a share of the distance it covers. */
+const BRAKING_SHARE = 0.4;
 
 interface JoinPath {
   /** Pixels scrolled since the foot of the page reached the foot of the screen. */
@@ -25,21 +31,28 @@ export interface JoinFrame extends PressFrame {
   opacity: number;
 }
 
-/** Moves the paper as fast as the scroll at both ends, and slower on the press. */
+/** How far the camera has left the flat page, and come back at the end. */
+function getLift(progress: number): number {
+  const way = Math.min(progress, 1 - progress) / CAMERA_SHARE;
+  return smoothStep(clamp(way));
+}
+
+/**
+ * Moves the paper as fast as the scroll at both ends. In between it slows down to one
+ * steady speed, which brings the next page to its place at the end.
+ */
 function getTravel({ scrolled, length, distance }: JoinPath): number {
-  const progress = scrolled / length;
-
-  if (progress <= 0) {
-    return scrolled;
+  if (scrolled > length / 2) {
+    return distance - getTravel({ scrolled: length - scrolled, length, distance });
   }
 
-  if (progress >= 1) {
-    return distance + scrolled - length;
-  }
+  const braking = distance * BRAKING_SHARE;
+  const steadySpeed = (distance - braking) / (length - braking);
+  const way = clamp(scrolled / braking);
+  // The distance covered while the speed eases from that of the scroll to the steady one.
+  const extra = (1 - steadySpeed) * braking * (way - way ** 3 + way ** 4 / 2);
 
-  const settled = progress ** 2 * (3 - 2 * progress);
-  const run = progress * (1 - progress) * (1 - 2 * progress);
-  return distance * settled + length * run;
+  return scrolled < 0 ? scrolled : scrolled * steadySpeed + extra;
 }
 
 /**
@@ -48,12 +61,15 @@ function getTravel({ scrolled, length, distance }: JoinPath): number {
  */
 export function getJoinFrame(path: JoinPath): JoinFrame {
   const { scrolled, length } = path;
-  const lift = Math.sin(clamp(scrolled / length) * Math.PI) ** 2;
+  const progress = clamp(scrolled / length);
+  const lift = getLift(progress);
   const outside = Math.max(-scrolled, scrolled - length, 0);
 
   return {
     view: mix(1, 1 - CAMERA_TURN, lift),
     distance: lift * CAMERA_PULL,
+    // The camera leaves on the right and comes back on the left, so it never stands still.
+    side: Math.cos(progress * Math.PI),
     travel: getTravel(path),
     opacity: clamp(1 - outside / TAKEOVER),
   };

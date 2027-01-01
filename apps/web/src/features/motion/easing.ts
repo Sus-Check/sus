@@ -6,6 +6,11 @@ export function mix(from: number, to: number, amount: number): number {
   return from + (to - from) * amount;
 }
 
+/** Starts and ends at rest, without a jolt at either end. */
+export function smoothStep(progress: number): number {
+  return progress ** 2 * (3 - 2 * progress);
+}
+
 export function easeInOut(progress: number): number {
   return progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
 }

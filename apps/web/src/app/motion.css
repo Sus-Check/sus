@@ -2,6 +2,8 @@
 
 :root {
   --slip: 0;
+  /* Scrolling for which the paper runs through the press. One screen comes on top. */
+  --press-run: 200lvh;
   --slide: cubic-bezier(0.3, 0, 0.1, 1);
   --settle: cubic-bezier(0.2, 0.9, 0.25, 1.08);
 }
@@ -21,7 +23,7 @@
 }
 
 :root[data-motion='on']:not([data-gl='off']) .press-gap {
-  height: 90lvh;
+  height: var(--press-run);
   border-bottom: 56px solid var(--paper);
   background: #0c0b0a;
 }
