@@ -15,6 +15,8 @@
     "start": "pnpm --filter @sus/web start",
     "api:testnet": "pnpm --filter @sus/api dev:testnet",
     "api:mainnet": "pnpm --filter @sus/api dev:mainnet",
+    "db:migrate:testnet": "node --env-file=supabase/.env.testnet supabase/migrate.mjs",
+    "db:migrate:mainnet": "node --env-file=supabase/.env.mainnet supabase/migrate.mjs",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write apps packages \"*.{json,mjs,yaml}\"",
@@ -27,6 +29,7 @@
     "@types/node": "^22.0.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
+    "postgres": "^4.4.0",
     "prettier": "^3.10.3",
     "typescript": "6.0.3",
     "vitest": "^5.1.2"

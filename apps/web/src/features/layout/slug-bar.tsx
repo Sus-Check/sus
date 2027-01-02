@@ -1,6 +1,7 @@
 'use client';
 
 import { Minus, Plus } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRef, type KeyboardEvent } from 'react';
@@ -48,8 +49,16 @@ export function SlugBar() {
         <Link
           href="/"
           onClick={leaveForPage}
-          className="hidden items-center px-4 font-bold whitespace-nowrap uppercase -outline-offset-4 sm:flex"
+          className="hidden items-center gap-2 px-4 font-bold whitespace-nowrap uppercase -outline-offset-4 sm:flex"
         >
+          <Image
+            src="/logo.png"
+            alt=""
+            width={20}
+            height={20}
+            unoptimized
+            className="size-5 rounded-sm"
+          />
           SUS Check
         </Link>
         <button

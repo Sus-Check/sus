@@ -1,4 +1,4 @@
-import { clamp, mix, smoothStep } from '@/features/motion/easing';
+import { clamp, smoothStep } from '@/features/motion/easing';
 import type { PressFrame } from './press-scene';
 
 /**
@@ -6,10 +6,6 @@ import type { PressFrame } from './press-scene';
  * strip of plain paper above a page, in `motion.css`, has the same height.
  */
 export const TAKEOVER = 56;
-
-/** How far the camera goes toward its place low over the paper. */
-const CAMERA_TURN = 0.66;
-const CAMERA_PULL = 0.9;
 
 /** Part of the way in which the camera leaves the page, and again in which it returns. */
 const CAMERA_SHARE = 0.46;
@@ -66,8 +62,7 @@ export function getJoinFrame(path: JoinPath): JoinFrame {
   const outside = Math.max(-scrolled, scrolled - length, 0);
 
   return {
-    view: mix(1, 1 - CAMERA_TURN, lift),
-    distance: lift * CAMERA_PULL,
+    view: 1 - lift,
     // The camera leaves on the right and comes back on the left, so it never stands still.
     side: Math.cos(progress * Math.PI),
     travel: getTravel(path),

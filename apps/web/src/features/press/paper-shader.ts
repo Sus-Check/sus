@@ -19,10 +19,14 @@ export const PAPER_FRAGMENT_SHADER = `
   uniform float travel;
   uniform float blur;
   uniform float shade;
+  uniform float sheetDistance;
   uniform float reach;
   varying vec2 vPlace;
   varying vec3 vFacing;
   varying float vDepth;
+
+  /** The lamp is in front of the press and above it. */
+  const vec3 LAMP = vec3(0.0, 0.35, 0.937);
 
   const int SAMPLES = 16;
 
@@ -46,7 +50,10 @@ export const PAPER_FRAGMENT_SHADER = `
   void main() {
     vec3 color = blur > 0.5 ? readSmeared() : readRoll(0.0);
 
-    float light = 0.72 + 0.34 * abs(vFacing.z) - 0.55 * smoothstep(0.0, reach, vDepth);
+    // The front sheet keeps its full color, and the run behind it is only a little darker.
+    float facing = 0.72 + 0.3 * max(dot(normalize(vFacing), LAMP), 0.0);
+    float distance = smoothstep(0.0, reach, vDepth - sheetDistance);
+    float light = facing * (1.0 - 0.45 * distance);
     gl_FragColor = vec4(color * mix(1.0, light, shade), 1.0);
   }
 `;

@@ -74,6 +74,11 @@ function paintReplaced(painter: Painter, element: Element, box: DOMRect): boolea
     return true;
   }
 
+  if (element instanceof view.HTMLImageElement) {
+    paintImage(painter, element, box);
+    return true;
+  }
+
   if (element instanceof view.SVGSVGElement) {
     paintIcon(context, element, box);
     return true;
@@ -134,6 +139,28 @@ function paintBorders({ context }: Painter, style: CSSStyleDeclaration, box: DOM
 function paintPicture({ context }: Painter, picture: HTMLCanvasElement, box: DOMRect) {
   if (picture.width > 0 && picture.height > 0) {
     context.drawImage(picture, box.x, box.y, box.width, box.height);
+  }
+}
+
+/** An image far down the page loads late, so another copy of it may have to stand in. */
+function findLoadedImage(image: HTMLImageElement): HTMLImageElement | undefined {
+  return [image, ...document.images].find(
+    ({ src, complete, naturalWidth }) =>
+      src === image.src && complete && naturalWidth > 0,
+  );
+}
+
+function paintImage({ context, view }: Painter, image: HTMLImageElement, box: DOMRect) {
+  const picture = findLoadedImage(image);
+
+  if (picture) {
+    const radius = parseFloat(view.getComputedStyle(image).borderTopLeftRadius) || 0;
+    context.save();
+    context.beginPath();
+    context.roundRect(box.x, box.y, box.width, box.height, radius);
+    context.clip();
+    context.drawImage(picture, box.x, box.y, box.width, box.height);
+    context.restore();
   }
 }
 

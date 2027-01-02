@@ -58,8 +58,8 @@ export async function runOpening(
   const { width, height } = getScreen();
   const roll = new RollCanvas(width, height, 2);
   const paintRoll = () => {
-    roll.paint(0, { root, top: window.scrollY });
-    roll.paint(1, { root, top: window.scrollY + height });
+    roll.paint(0, [{ root, top: window.scrollY }]);
+    roll.paint(1, [{ root, top: window.scrollY + height }]);
     scene.setRoll(roll.canvas, roll.length);
   };
   paintRoll();
@@ -105,8 +105,8 @@ export async function runPageChange(
 
   const { width, height } = getScreen();
   const roll = new RollCanvas(width, height, 2);
-  roll.paint(0, { root, top: window.scrollY });
-  roll.paint(1, { root, top: window.scrollY + height });
+  roll.paint(0, [{ root, top: window.scrollY }]);
+  roll.paint(1, [{ root, top: window.scrollY + height }]);
 
   const scene = await createScene(canvas);
   scene.setRoll(roll.canvas, roll.length);
@@ -128,7 +128,7 @@ export async function runPageChange(
   });
 
   const newRoot = getSheet() ?? root;
-  roll.paint(1, { root: newRoot, top: window.scrollY });
+  roll.paint(1, [{ root: newRoot, top: window.scrollY }]);
   scene.setRoll(roll.canvas, roll.length);
 
   const landing = (Math.ceil(travel / roll.length) + 1) * roll.length + height;

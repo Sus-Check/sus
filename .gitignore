@@ -25,6 +25,8 @@ secrets/
 
 # Next.js & build outputs
 .next/
+.open-next/
+.wrangler/
 out/
 dist/
 build/

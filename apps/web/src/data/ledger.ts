@@ -1,6 +1,7 @@
 import type { Address, TransactionHash } from '@sus/core';
 import { PUBLIC_LEDGER } from '@/mocks/ledger';
 import { CONNECTED_ADDRESS } from '@/mocks/wallet';
+import { getApiBaseUrl } from './api';
 import type { AuditRequest } from './requests';
 import type { SubmissionEntry } from './submissions';
 
@@ -17,7 +18,18 @@ export interface LedgerEntry {
 }
 
 export async function listPublicLedger(): Promise<LedgerEntry[]> {
-  return PUBLIC_LEDGER;
+  const apiUrl = getApiBaseUrl();
+  if (!apiUrl) {
+    return PUBLIC_LEDGER;
+  }
+
+  const response = await fetch(`${apiUrl}/ledger?limit=50`, { cache: 'no-store' });
+  if (!response.ok) {
+    throw new Error(`API ledger request failed (${response.status}).`);
+  }
+
+  const payload = (await response.json()) as { items: LedgerEntry[] };
+  return payload.items;
 }
 
 export function createRequestEntry(request: AuditRequest): LedgerEntry {

@@ -13,10 +13,10 @@ interface PressViewerOptions {
   onPageChange: (index: number) => void;
 }
 
-const VIEW = 0.62;
+const VIEW = 0.5;
 
 /** A narrow sheet needs a camera that is closer to stay readable. */
-const WIDE_VIEW_DISTANCE = 0.6;
+const WIDE_VIEW_DISTANCE = 0.3;
 const NARROW_VIEW_DISTANCE = -0.3;
 
 /** Length of a page on the roll, and the part above it that stays in view. */
@@ -117,7 +117,6 @@ export class PressViewer {
     }
 
     this.scene = new PressScene(this.options.canvas, this.options.size);
-    this.scene.addBackSheet();
     this.scene.setRoll(this.roll.canvas, this.roll.length);
     this.draw();
     await this.paintPages();
@@ -131,7 +130,7 @@ export class PressViewer {
 
         if (root && !this.isDisposed && run === this.paintRun) {
           const height = findPageEnd(root, this.pageLength);
-          this.roll.paint(index, { root, top: 0, height });
+          this.roll.paint(index, [{ root, top: 0, height }]);
           this.roll.paintCutLine(index);
           this.scene?.setRoll(this.roll.canvas, this.roll.length);
           await wait(0);

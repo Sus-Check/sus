@@ -1,6 +1,5 @@
 import {
   CanvasTexture,
-  CatmullRomCurve3,
   Color,
   CylinderGeometry,
   DirectionalLight,
@@ -12,24 +11,24 @@ import {
   RepeatWrapping,
   Scene,
   ShaderMaterial,
-  Vector3,
   WebGLRenderer,
 } from 'three';
-import { mix } from '@/features/motion/easing';
+import { PaperPath, type Roller } from './paper-path';
 import { PAPER_FRAGMENT_SHADER, PAPER_VERTEX_SHADER } from './paper-shader';
+import {
+  FIELD_OF_VIEW,
+  getSheetDistance,
+  PressCamera,
+  ROLLER_LENGTH,
+  type CameraView,
+} from './press-camera';
 
 export interface PressSize {
   width: number;
   height: number;
 }
 
-export interface PressFrame {
-  /** From 0, low over the running paper, to 1, facing the front sheet. */
-  view: number;
-  /** How far the camera stands back from the sheet, from 0 to 1. */
-  distance?: number;
-  /** Side of the press that the camera is on, from 1, the right, to -1, the left. */
-  side?: number;
+export interface PressFrame extends CameraView {
   /** Position on the roll, in pixels, at the top of the screen. */
   travel: number;
   /** Length of the motion blur, in pixels. */
@@ -44,16 +43,13 @@ export interface PressRoll {
 }
 
 const BLACK = new Color('#0c0b0a');
-const FIELD_OF_VIEW = 35;
-const ROLLER_RADIUS = 34;
-const SHEET_ROWS = 260;
 
-/** Pages between the front sheet and the one that hangs behind the press. */
-const BACK_SHEET_LEAD = 2;
+/** Keeps the steel just under the paper. */
+const PAPER_GAP = 2;
 
 /**
- * A web press in 3D. The paper comes from the back, bends over a roller, and hangs
- * in front of the camera. One unit is one CSS pixel, so the last frame of a run
+ * A web press in 3D. The paper comes down at the back, runs forward between two
+ * rollers, and hangs in front of the camera. One unit is one CSS pixel, so the last frame of a run
  * lines up with the real page.
  */
 export class PressScene {
@@ -61,9 +57,8 @@ export class PressScene {
   private readonly scene = new Scene();
   private readonly camera: PerspectiveCamera;
   private readonly paper: ShaderMaterial;
-  private readonly positions: CatmullRomCurve3;
-  private readonly targets: CatmullRomCurve3;
-  private readonly sheetDistance: number;
+  private readonly path: PaperPath;
+  private readonly pressCamera: PressCamera;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -76,8 +71,14 @@ export class PressScene {
     this.renderer.setSize(width, height, false);
     this.renderer.setClearColor(BLACK);
 
-    this.sheetDistance = height / 2 / Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
-    this.camera = new PerspectiveCamera(FIELD_OF_VIEW, width / height, 5, height * 12);
+    this.path = new PaperPath(height);
+    this.pressCamera = new PressCamera(size, this.path);
+    this.camera = new PerspectiveCamera(
+      FIELD_OF_VIEW,
+      width / height,
+      height / 10,
+      height * 12,
+    );
 
     this.paper = new ShaderMaterial({
       vertexShader: PAPER_VERTEX_SHADER,
@@ -88,7 +89,8 @@ export class PressScene {
         travel: { value: 0 },
         blur: { value: 0 },
         shade: { value: 1 },
-        reach: { value: height * 5 },
+        sheetDistance: { value: getSheetDistance(height) },
+        reach: { value: height * 3 },
       },
       side: 2,
     });
@@ -96,20 +98,6 @@ export class PressScene {
     this.scene.add(new Mesh(this.createSheet(), this.paper));
     this.addRollers();
     this.addLights();
-
-    const sheet = this.sheetDistance;
-    this.positions = new CatmullRomCurve3([
-      new Vector3(0, height * 0.86, height * 0.35),
-      new Vector3(width * 0.34, height * 1.05, height * 1.1),
-      new Vector3(width * 0.2, height * 0.35, sheet * 1.35),
-      new Vector3(0, 0, sheet),
-    ]);
-    this.targets = new CatmullRomCurve3([
-      new Vector3(0, height * 0.72, -height * 2),
-      new Vector3(0, height * 0.45, -height * 0.5),
-      new Vector3(0, height * 0.08, 0),
-      new Vector3(0, 0, 0),
-    ]);
   }
 
   /** Loads painted pages. `length` is the height of the whole roll in pixels. */
@@ -132,37 +120,14 @@ export class PressScene {
     this.showRoll(this.createRoll(pages, length));
   }
 
-  /** Hangs a second sheet behind the rollers, which fills the dark above them. */
-  addBackSheet(): void {
-    const { width, height } = this.size;
-    const material = this.paper.clone();
-    material.uniforms = {
-      ...this.paper.uniforms,
-      travel: { value: height * BACK_SHEET_LEAD },
-      reach: { value: height * 1.6 },
-    };
-
-    const sheet = new PlaneGeometry(width, height);
-    const uv = sheet.getAttribute('uv');
-
-    for (let index = 0; index < uv.count; index += 1) {
-      uv.setY(index, (1 - uv.getY(index)) * height);
-    }
-
-    const mesh = new Mesh(sheet, material);
-    mesh.position.set(0, this.rollerHeight + height * 0.62, -height * 1.25);
-    this.scene.add(mesh);
-  }
-
-  render({ view, travel, distance = 0, side = 1, blur = 0 }: PressFrame): void {
-    this.positions.getPoint(view, this.camera.position);
-    this.camera.position.x *= side;
-    this.camera.position.z += distance * this.sheetDistance * 0.18;
-    this.camera.lookAt(this.targets.getPoint(view));
+  render({ travel, blur = 0, ...cameraView }: PressFrame): void {
+    const { position, target } = this.pressCamera.getPose(cameraView);
+    this.camera.position.set(...position);
+    this.camera.lookAt(...target);
 
     this.uniforms.travel.value = travel;
     this.uniforms.blur.value = blur;
-    this.uniforms.shade.value = mix(1, 0, view ** 4);
+    this.uniforms.shade.value = 1 - cameraView.view ** 4;
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -188,85 +153,45 @@ export class PressScene {
     };
   }
 
-  private get rollerHeight(): number {
-    return this.size.height * 0.62;
-  }
-
   /** Bends a flat plane along the path that the paper takes through the press. */
   private createSheet(): PlaneGeometry {
-    const { width, height } = this.size;
-    const sheet = new PlaneGeometry(width, 1, 1, SHEET_ROWS);
+    const rows = this.path.getRows();
+    const sheet = new PlaneGeometry(this.size.width, 1, 1, rows.length - 1);
     const points = sheet.getAttribute('position');
+    const normals = sheet.getAttribute('normal');
     const uv = sheet.getAttribute('uv');
-    const start = height * 1.6;
-    const end = -height * 5;
 
     for (let index = 0; index < points.count; index += 1) {
-      const row = Math.floor(index / 2) / SHEET_ROWS;
-      const along = this.placeRow(row, start, end);
-      const [y, z] = this.followPath(along);
+      const place = rows[Math.floor(index / 2)] as number;
+      const { y, z, normalY, normalZ } = this.path.getPoint(place);
       points.setXYZ(index, points.getX(index), y, z);
-      uv.setY(index, along);
+      normals.setXYZ(index, 0, normalY, normalZ);
+      uv.setY(index, place);
     }
 
-    sheet.computeVertexNormals();
     return sheet;
   }
 
-  /** Puts a third of the rows on the bend, where the paper needs them. */
-  private placeRow(row: number, start: number, end: number): number {
-    const bendStart = this.size.height / 2 - this.rollerHeight;
-    const bendEnd = bendStart - (ROLLER_RADIUS * Math.PI) / 2;
-
-    if (row < 1 / 3) {
-      return mix(start, bendStart, row * 3);
-    }
-
-    return row < 2 / 3
-      ? mix(bendStart, bendEnd, row * 3 - 1)
-      : mix(bendEnd, end, row * 3 - 2);
-  }
-
-  /** Height and depth of the paper at a distance below the top of the screen. */
-  private followPath(along: number): [number, number] {
-    const bendStart = this.size.height / 2 - this.rollerHeight;
-    const angle = (bendStart - along) / ROLLER_RADIUS;
-
-    if (angle <= 0) {
-      return [this.size.height / 2 - along, 0];
-    }
-
-    if (angle < Math.PI / 2) {
-      return [
-        this.rollerHeight + Math.sin(angle) * ROLLER_RADIUS,
-        (Math.cos(angle) - 1) * ROLLER_RADIUS,
-      ];
-    }
-
-    const beyond = (angle - Math.PI / 2) * ROLLER_RADIUS;
-    return [this.rollerHeight + ROLLER_RADIUS, -ROLLER_RADIUS - beyond];
-  }
-
   private addRollers(): void {
-    const { width, height } = this.size;
     const steel = new MeshPhongMaterial({
       color: '#57524a',
-      specular: '#fffaf0',
+      specular: '#b8b2a6',
       shininess: 38,
     });
-    const roller = new CylinderGeometry(
-      ROLLER_RADIUS - 2,
-      ROLLER_RADIUS - 2,
-      width * 1.14,
-      40,
-    );
+
+    this.addRoller(this.path.frontRoller, steel);
+    this.addRoller(this.path.backRoller, steel);
+  }
+
+  private addRoller({ y, z, radius }: Roller, steel: MeshPhongMaterial): void {
+    const size = radius - PAPER_GAP;
+    const length = this.size.width * ROLLER_LENGTH;
+    const roller = new CylinderGeometry(size, size, length, 64);
     roller.rotateZ(Math.PI / 2);
 
-    for (const depth of [0, 0.8, 1.6, 2.4, 3.2]) {
-      const mesh = new Mesh(roller, steel);
-      mesh.position.set(0, this.rollerHeight, -ROLLER_RADIUS - depth * height);
-      this.scene.add(mesh);
-    }
+    const mesh = new Mesh(roller, steel);
+    mesh.position.set(0, y, z);
+    this.scene.add(mesh);
   }
 
   private addLights(): void {

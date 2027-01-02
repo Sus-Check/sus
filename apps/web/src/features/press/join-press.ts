@@ -71,7 +71,6 @@ export class JoinPress {
       return;
     }
 
-    this.scene.addBackSheet();
     // Builds the shaders now, and not when the press first shows.
     this.scene.render({ view: 1, travel: 0 });
     this.rolls = new JoinRolls(this.scene, this.size);
@@ -129,7 +128,7 @@ export class JoinPress {
     const frame = getJoinFrame({
       scrolled: this.position - start,
       length: getJoinEnd(join) - start,
-      distance: this.size.height - (rolls.startOnRoll % this.size.height),
+      distance: rolls.endOnRoll - rolls.startOnRoll,
     });
 
     if (join.roll) {

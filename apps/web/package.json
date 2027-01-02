@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node scripts/run-next.mjs ${SUS_NETWORK:-testnet} build",
     "dev:testnet": "node scripts/run-next.mjs testnet dev",
     "dev:mainnet": "node scripts/run-next.mjs mainnet dev",
     "build:testnet": "node scripts/run-next.mjs testnet build",
@@ -27,11 +28,13 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "wrangler": "^4.177.0"
   }
 }

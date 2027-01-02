@@ -1,6 +1,7 @@
 import { paintPage } from './paint-page';
 
-const MAXIMUM_SCALE = 1.5;
+/** Pixels of one picture. It is as sharp as the screen, unless that takes too much memory. */
+const MOST_PIXELS = 24_000_000;
 
 /** Longest side of a picture that most graphics cards accept, in pixels. */
 const LONGEST_SIDE = 16_384;
@@ -9,9 +10,9 @@ export function getSheet(page: Document = document): HTMLElement | null {
   return page.querySelector<HTMLElement>('[data-sheet]');
 }
 
-interface PageSlice {
+export interface PageSlice {
   root: HTMLElement;
-  /** First line of the page to paint, in pixels. */
+  /** First line of the page to paint, in pixels. Less than zero starts lower. */
   top: number;
   /** Height to paint. The rest of the page length stays empty. */
   height?: number;
@@ -30,7 +31,7 @@ export class RollCanvas {
     const longestSide = Math.max(width, this.length);
     this.scale = Math.min(
       window.devicePixelRatio,
-      MAXIMUM_SCALE,
+      Math.sqrt(MOST_PIXELS / (width * this.length)),
       LONGEST_SIDE / longestSide,
     );
     this.canvas.width = Math.round(width * this.scale);
@@ -43,14 +44,19 @@ export class RollCanvas {
   }
 
   /** Paints one page length, starting at a position on the roll. */
-  paint(position: number, { root, top, height = this.pageLength }: PageSlice): void {
+  paint(position: number, slices: PageSlice[]): void {
     this.drawOnPage(position, (context) => {
       context.fillStyle = getComputedStyle(document.body).backgroundColor;
       context.fillRect(0, 0, this.width, this.pageLength);
-      context.beginPath();
-      context.rect(0, 0, this.width, height);
-      context.clip();
-      paintPage(context, root, { top, height });
+
+      for (const { root, top, height = this.pageLength } of slices) {
+        context.save();
+        context.beginPath();
+        context.rect(0, 0, this.width, height);
+        context.clip();
+        paintPage(context, root, { top, height });
+        context.restore();
+      }
     });
   }
 

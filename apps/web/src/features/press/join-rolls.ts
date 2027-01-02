@@ -2,16 +2,23 @@ import { SLUG_BAR_HEIGHT } from '@/features/layout/slug-bar-height';
 import { getSections } from '@/features/paper/sections';
 import { TAKEOVER } from './join-path';
 import type { PressRoll, PressScene, PressSize } from './press-scene';
-import { RollCanvas } from './roll-canvas';
+import { RollCanvas, type PageSlice } from './roll-canvas';
 
-/** Screens of each page on the roll. The second one shows behind the rollers. */
-const SCREENS_PER_PAGE = 2;
+/** Screens on the roll above the cut. The press shows all of them behind its rollers. */
+const SCREENS_ABOVE = 3;
+
+/** Screens of the next page. It hangs lower than the screen when the camera steps back. */
+const SCREENS_BELOW = 2;
+
+const SCREEN_COUNT = SCREENS_ABOVE + SCREENS_BELOW;
 
 /** Joins that keep their picture. The others are painted when the reader comes near. */
 const KEPT_ROLLS = 3;
 
 /** The place between two pages, where the paper runs through the press. */
 export interface Join {
+  /** The page before `from`, which shows at the back of the press if that one is short. */
+  before?: HTMLElement;
   from: HTMLElement;
   to: HTMLElement;
   roll?: PressRoll;
@@ -46,6 +53,7 @@ export class JoinRolls {
   ) {
     const sections = getSections();
     this.joins = sections.slice(1).map((to, index) => ({
+      before: sections[index - 1],
       from: sections[index] as HTMLElement,
       to,
       isStale: true,
@@ -54,7 +62,12 @@ export class JoinRolls {
 
   /** Position on the roll at the top of the screen, where the join starts. */
   get startOnRoll(): number {
-    return (SCREENS_PER_PAGE - 1) * this.size.height + SLUG_BAR_HEIGHT;
+    return (SCREENS_ABOVE - 1) * this.size.height + SLUG_BAR_HEIGHT;
+  }
+
+  /** Position on the roll at the top of the screen, where the join ends. */
+  get endOnRoll(): number {
+    return SCREENS_ABOVE * this.size.height;
   }
 
   markStale(changed: (join: Join) => boolean): void {
@@ -108,13 +121,13 @@ export class JoinRolls {
     join.isStale = false;
     return {
       join,
-      pages: new RollCanvas(width, height, SCREENS_PER_PAGE * 2),
+      pages: new RollCanvas(width, height, SCREEN_COUNT),
       paintedScreens: 0,
     };
   }
 
   private continueJob(job: PaintJob): void {
-    if (job.paintedScreens < SCREENS_PER_PAGE * 2) {
+    if (job.paintedScreens < SCREEN_COUNT) {
       this.paintScreen(job, job.paintedScreens);
       job.paintedScreens += 1;
     } else {
@@ -123,16 +136,22 @@ export class JoinRolls {
   }
 
   private paintScreen({ join, pages }: PaintJob, screen: number): void {
-    const { height } = this.size;
-    const { from, to } = join;
-    const fromStart = (screen - SCREENS_PER_PAGE) * height;
+    const { before, from, to } = join;
+    const fromCut = (screen - SCREENS_ABOVE) * this.size.height;
 
-    pages.paint(
-      screen,
-      fromStart < 0
-        ? { root: from, top: from.offsetHeight + fromStart }
-        : { root: to, top: fromStart - TAKEOVER },
-    );
+    if (fromCut >= 0) {
+      pages.paint(screen, [{ root: to, top: fromCut - TAKEOVER }]);
+      return;
+    }
+
+    const top = from.offsetHeight + fromCut;
+    const slices: PageSlice[] = [{ root: from, top }];
+
+    if (before && top < TAKEOVER) {
+      slices.push({ root: before, top: before.offsetHeight + TAKEOVER + top });
+    }
+
+    pages.paint(screen, slices);
   }
 
   private finishJob({ join, pages }: PaintJob): void {

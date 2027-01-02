@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { classNames } from '@/components/class-names';
 import { CropMarks } from '@/components/marks';
@@ -35,7 +36,18 @@ export function PageHead({ page, hasFolio }: PageHeadProps) {
       </div>
       {hasFolio && (
         <div className="agate flex items-center justify-between gap-4 border-b border-rule pt-1 pb-3">
-          <Link href="/" className="font-masthead text-3xl font-bold tracking-[-0.03em]">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 font-masthead text-3xl font-bold tracking-[-0.03em]"
+          >
+            <Image
+              src="/logo.png"
+              alt=""
+              width={24}
+              height={24}
+              unoptimized
+              className="size-6 rounded-sm"
+            />
             SUS Check
           </Link>
           <span className="hidden sm:block">
