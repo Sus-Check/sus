@@ -69,7 +69,7 @@ export function FoldSheet({ top, bottom }: FoldSheetProps) {
   }, [isOn]);
 
   return (
-    <div ref={outerRef} className="fold-room relative -mx-4 md:-mx-8 lg:-mx-12">
+    <div ref={outerRef} className="fold-room relative z-0 -mx-4 md:-mx-8 lg:-mx-12">
       <div
         ref={backdropRef}
         aria-hidden

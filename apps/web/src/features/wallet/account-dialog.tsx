@@ -8,7 +8,6 @@ import { AddressLink } from '@/components/explorer-link';
 import { formatTokenAmount } from '@/components/format';
 import { Notice } from '@/components/notice';
 import { network } from '@/data/network';
-import { sessionStore } from '@/data/session-store';
 import type { Wallet } from '@/data/wallet';
 import { useSession } from '@/features/session/use-session';
 import { useWalletActions } from './wallet-provider';
@@ -20,10 +19,10 @@ interface AccountDialogProps {
 
 export function AccountDialog({ wallet, onClose }: AccountDialogProps) {
   const { balance, tier } = useSession();
-  const { switchNetwork } = useWalletActions();
+  const { switchNetwork, disconnectWallet } = useWalletActions();
 
   function disconnect() {
-    sessionStore.update(() => ({ wallet: null }));
+    disconnectWallet();
     onClose();
   }
 

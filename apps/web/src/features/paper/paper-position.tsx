@@ -28,10 +28,16 @@ function saveOffset(): void {
 }
 
 /** Gives the address of the page that the reader has scrolled to. */
-function showAddress(href: string, search: string): void {
+function showAddress(href: string, search: string, push = false): void {
   const title = getTabTitle(getPageForPath(href));
+  const nextUrl = href + search;
 
-  window.history.replaceState(null, '', href + search);
+  if (push) {
+    window.history.pushState(null, '', nextUrl);
+  } else {
+    window.history.replaceState(null, '', nextUrl);
+  }
+
   document.title = title ? `${title} | SUS Check` : 'SUS Check';
 }
 
@@ -84,13 +90,16 @@ function followFonts(): void {
   });
 }
 
-/** A link to the page that is already open goes to its top. */
-function returnToTop(event: MouseEvent): void {
-  const link = event.target instanceof Element && event.target.closest('a');
-
-  if (link && link.href === window.location.href && !link.closest('[data-stays]')) {
-    jumpTo(getSection(link.pathname)?.offsetTop ?? 0);
-  }
+/** Jumps immediately to another section on the strip without a server round-trip. */
+function isModifiedClick(event: MouseEvent): boolean {
+  return (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  );
 }
 
 /** Ties the address to the place on the strip, in both directions. */
@@ -124,8 +133,38 @@ export function PaperPosition() {
   useEffect(followFonts, []);
 
   useEffect(() => {
-    document.addEventListener('click', returnToTop);
-    return () => document.removeEventListener('click', returnToTop);
+    function handlePaperLinkClick(event: MouseEvent): void {
+      if (isModifiedClick(event) || !(event.target instanceof Element)) {
+        return;
+      }
+
+      const link = event.target.closest('a');
+      if (
+        !link ||
+        link.target === '_blank' ||
+        link.hasAttribute('download') ||
+        link.origin !== window.location.origin ||
+        link.closest('[data-stays]')
+      ) {
+        return;
+      }
+
+      const section = getSection(link.pathname);
+      if (!section) {
+        return;
+      }
+
+      event.preventDefault();
+      const isNewLocation =
+        link.pathname + link.search !== window.location.pathname + window.location.search;
+      shownHref.current = link.pathname;
+      showAddress(link.pathname, link.search, isNewLocation);
+      section.focus({ preventScroll: true });
+      jumpTo(section.offsetTop);
+    }
+
+    document.addEventListener('click', handlePaperLinkClick);
+    return () => document.removeEventListener('click', handlePaperLinkClick);
   }, []);
 
   useEffect(() => {

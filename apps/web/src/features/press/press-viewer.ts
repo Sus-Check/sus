@@ -13,15 +13,14 @@ interface PressViewerOptions {
   onPageChange: (index: number) => void;
 }
 
-const VIEW = 0.5;
+const VIEW = 0.55;
 
 /** A narrow sheet needs a camera that is closer to stay readable. */
 const WIDE_VIEW_DISTANCE = 0.3;
 const NARROW_VIEW_DISTANCE = -0.3;
 
-/** Length of a page on the roll, and the part above it that stays in view. */
+/** Length of a page on the roll, in screens. */
 const PAGE_HEIGHTS = 1.5;
-const PAGE_OFFSET = 0.12;
 
 const FOLLOW = 0.12;
 const LONGEST_BLUR = 160;
@@ -145,7 +144,7 @@ export class PressViewer {
     this.scene?.render({
       view: VIEW,
       distance: this.distance,
-      travel: this.position - this.options.size.height * PAGE_OFFSET,
+      travel: this.position,
       blur: isMotionOn() ? clamp(Math.abs(step) * 1.5, 0, LONGEST_BLUR) : 0,
     });
     this.frame = requestAnimationFrame(this.draw);

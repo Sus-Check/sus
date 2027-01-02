@@ -1,24 +1,15 @@
 import type { TransactionHash } from '@sus/core';
-import { sampleHash } from '@/mocks/sample-hash';
-import { TIMING } from '@/mocks/timing';
-import { getScenario } from './scenario';
-import { wait } from './wait';
 
-let submittedCount = 0;
-
-/** Returns false when the user rejects the request in the wallet. */
+/** Returns false until the live $SUS payment contract is configured. */
 export async function requestSignature(): Promise<boolean> {
-  await wait(TIMING.walletSignature);
-  return getScenario('transaction') !== 'rejected';
+  return false;
 }
 
 export function submitTransaction(): TransactionHash {
-  submittedCount += 1;
-  return sampleHash(submittedCount);
+  throw new Error('On-chain $SUS payment contract is not configured yet.');
 }
 
-/** Returns false when the network rejects the transaction. */
+/** Returns false until the live $SUS payment contract is configured. */
 export async function waitForConfirmation(): Promise<boolean> {
-  await wait(TIMING.transactionConfirmation);
-  return getScenario('transaction') !== 'failed';
+  return false;
 }

@@ -3,7 +3,6 @@
 import type { Address } from '@sus/core';
 import { formatTokenAmount } from '@/components/format';
 import { PRICES } from '@/data/pricing';
-import { getScenario } from '@/data/scenario';
 import { sessionStore } from '@/data/session-store';
 import type { Submission } from '@/data/submissions';
 import { createId } from '@/features/session/create-id';
@@ -16,7 +15,6 @@ export function useBondPayment() {
 
   return function payBond(address: Address, values: SubmissionValues) {
     const id = createId('F');
-    const outcome = getScenario('review');
 
     startTransaction({
       title: 'Review your bond',
@@ -35,7 +33,7 @@ export function useBondPayment() {
           id,
           address,
           hash,
-          outcome,
+          outcome: 'approved',
           bond: PRICES.findingBond,
           bounty: PRICES.findingBounty,
           createdAt: confirmedAt,

@@ -1,7 +1,5 @@
 import { CHECKS, type Address } from '@sus/core';
-import { TIMING } from '@/mocks/timing';
 import { getApiBaseUrl } from './api';
-import { getScenario } from './scenario';
 import { wait } from './wait';
 
 export type ScanOutcome = 'success' | 'failed' | 'not-a-contract';
@@ -63,21 +61,13 @@ export async function runScan(
   address?: Address,
 ): Promise<ScanOutcome> {
   const apiUrl = getApiBaseUrl();
-  if (apiUrl && address) {
-    try {
-      return await runLiveScan(apiUrl, address, onProgress);
-    } catch {
-      return 'failed';
-    }
+  if (!apiUrl || !address) {
+    return 'failed';
   }
 
-  const outcome = getScenario('scan');
-  const failAfter = outcome === 'success' ? QUICK_CHECKS.length : 1;
-
-  for (let completed = 1; completed <= failAfter; completed += 1) {
-    await wait(TIMING.scanCheck);
-    onProgress(completed);
+  try {
+    return await runLiveScan(apiUrl, address, onProgress);
+  } catch {
+    return 'failed';
   }
-
-  return outcome;
 }

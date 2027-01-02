@@ -20,17 +20,21 @@ export function CorrectionsBox({ corrections }: { corrections: Correction[] }) {
         />
       }
     >
-      <ul className="divide-y divide-rule">
-        {corrections.map(({ tokenName, claim }) => (
-          <li key={`${tokenName}-${claim.id}`} className="py-2.5 first:pt-0 last:pb-0">
-            <p className="label mb-1">{tokenName}</p>
-            <p>
-              <s className="decoration-link decoration-2">{claim.statement}.</s>{' '}
-              {claim.explanation}
-            </p>
-          </li>
-        ))}
-      </ul>
+      {corrections.length > 0 ? (
+        <ul className="divide-y divide-rule">
+          {corrections.map(({ tokenName, claim }) => (
+            <li key={`${tokenName}-${claim.id}`} className="py-2.5 first:pt-0 last:pb-0">
+              <p className="label mb-1">{tokenName}</p>
+              <p>
+                <s className="decoration-link decoration-2">{claim.statement}.</s>{' '}
+                {claim.explanation}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="agate text-soft">No contradicted project claims recorded yet.</p>
+      )}
     </Box>
   );
 }

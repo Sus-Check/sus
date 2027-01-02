@@ -1,4 +1,3 @@
-import { STARTING_BALANCE } from '@/mocks/wallet';
 import type { AuditRequest } from './requests';
 import type { SubmissionEntry } from './submissions';
 
@@ -19,5 +18,5 @@ export function calculateBalance(
     0,
   );
 
-  return STARTING_BALANCE - spent + change;
+  return Math.max(0, change - spent);
 }

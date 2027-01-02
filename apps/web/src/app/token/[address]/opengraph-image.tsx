@@ -16,13 +16,21 @@ interface ShareImageProps {
   params: Promise<{ address: string }>;
 }
 
+async function loadFont(): Promise<Buffer | null> {
+  try {
+    return await readFile(FONT_PATH);
+  } catch {
+    return null;
+  }
+}
+
 export default async function ShareImage({ params }: ShareImageProps) {
   const { address } = await params;
-  const reports = await getTokenReports(address);
+  const [reports, fontData] = await Promise.all([getTokenReports(address), loadFont()]);
 
   const options = {
     ...size,
-    fonts: [{ name: FONT_NAME, data: await readFile(FONT_PATH) }],
+    ...(fontData ? { fonts: [{ name: FONT_NAME, data: fontData }] } : {}),
   };
 
   if (!reports?.isPublished) {

@@ -1,6 +1,4 @@
 import type { Address, TransactionHash } from '@sus/core';
-import { PUBLIC_LEDGER } from '@/mocks/ledger';
-import { CONNECTED_ADDRESS } from '@/mocks/wallet';
 import { getApiBaseUrl } from './api';
 import type { AuditRequest } from './requests';
 import type { SubmissionEntry } from './submissions';
@@ -17,10 +15,12 @@ export interface LedgerEntry {
   hash: TransactionHash;
 }
 
+const ZERO_ADDRESS: Address = '0x0000000000000000000000000000000000000000';
+
 export async function listPublicLedger(): Promise<LedgerEntry[]> {
   const apiUrl = getApiBaseUrl();
   if (!apiUrl) {
-    return PUBLIC_LEDGER;
+    return [];
   }
 
   const response = await fetch(`${apiUrl}/ledger?limit=50`, { cache: 'no-store' });
@@ -32,7 +32,10 @@ export async function listPublicLedger(): Promise<LedgerEntry[]> {
   return payload.items;
 }
 
-export function createRequestEntry(request: AuditRequest): LedgerEntry {
+export function createRequestEntry(
+  request: AuditRequest,
+  wallet: Address = ZERO_ADDRESS,
+): LedgerEntry {
   const service = request.kind === 'project' ? 'Project audit' : 'Deep audit';
 
   return {
@@ -41,15 +44,18 @@ export function createRequestEntry(request: AuditRequest): LedgerEntry {
     type: 'payment',
     description: `${service}, ${request.tokenName ?? request.id}`,
     amount: request.amount,
-    wallet: CONNECTED_ADDRESS,
+    wallet,
     hash: request.hash,
   };
 }
 
-function createReviewEntries(submission: SubmissionEntry): LedgerEntry[] {
+function createReviewEntries(
+  submission: SubmissionEntry,
+  wallet: Address,
+): LedgerEntry[] {
   const shared = {
     date: submission.reviewedAt,
-    wallet: CONNECTED_ADDRESS,
+    wallet,
     hash: submission.payoutHash,
   };
 
@@ -88,16 +94,19 @@ function createReviewEntries(submission: SubmissionEntry): LedgerEntry[] {
   ];
 }
 
-export function createSubmissionEntries(submission: SubmissionEntry): LedgerEntry[] {
+export function createSubmissionEntries(
+  submission: SubmissionEntry,
+  wallet: Address = ZERO_ADDRESS,
+): LedgerEntry[] {
   const bondEntry: LedgerEntry = {
     id: `bond-${submission.id}`,
     date: submission.createdAt,
     type: 'bond',
     description: `Bond placed, ${submission.id}`,
     amount: submission.bond,
-    wallet: CONNECTED_ADDRESS,
+    wallet,
     hash: submission.hash,
   };
 
-  return [...createReviewEntries(submission), bondEntry];
+  return [...createReviewEntries(submission, wallet), bondEntry];
 }

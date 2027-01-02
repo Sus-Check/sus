@@ -22,18 +22,23 @@ export function QueueBox({ requests }: { requests: AuditRequestEntry[] }) {
         />
       }
     >
-      <ul className="mb-3 divide-y divide-rule">
-        {requests.slice(0, VISIBLE_COUNT).map((request) => (
-          <li key={request.id} className="py-2.5 first:pt-0">
-            <Link href={`/queue/${request.id}`} className="misprints headline text-3xl">
-              {request.tokenName ?? 'Unnamed token'}
-            </Link>
-            <p className="agate mt-1">
-              {REQUEST_KIND_NAMES[request.kind]}. {REQUEST_STATUS_NAMES[request.status]}.
-            </p>
-          </li>
-        ))}
-      </ul>
+      {requests.length > 0 ? (
+        <ul className="mb-3 divide-y divide-rule">
+          {requests.slice(0, VISIBLE_COUNT).map((request) => (
+            <li key={request.id} className="py-2.5 first:pt-0">
+              <Link href={`/queue/${request.id}`} className="misprints headline text-3xl">
+                {request.tokenName ?? 'Unnamed token'}
+              </Link>
+              <p className="agate mt-1">
+                {REQUEST_KIND_NAMES[request.kind]}. {REQUEST_STATUS_NAMES[request.status]}
+                .
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="agate mb-3 text-soft">The public queue is empty.</p>
+      )}
       <JumpLink href="/queue">See the whole queue on page 3</JumpLink>
     </Box>
   );

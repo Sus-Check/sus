@@ -47,11 +47,13 @@ interface LedgerTableProps {
 }
 
 export function LedgerTable({ publicEntries, type }: LedgerTableProps) {
-  const { requests, submissions } = useSession();
+  const { wallet, requests, submissions } = useSession();
 
   const entries = [
-    ...requests.map(createRequestEntry),
-    ...submissions.flatMap(createSubmissionEntries),
+    ...requests.map((request) => createRequestEntry(request, wallet?.address)),
+    ...submissions.flatMap((submission) =>
+      createSubmissionEntries(submission, wallet?.address),
+    ),
     ...publicEntries,
   ]
     .filter((entry) => !type || entry.type === type)

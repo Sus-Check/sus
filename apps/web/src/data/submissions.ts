@@ -1,6 +1,4 @@
 import type { Address, Finding, Severity, TransactionHash } from '@sus/core';
-import { sampleHash } from '@/mocks/sample-hash';
-import { TIMING } from '@/mocks/timing';
 
 export type SubmissionStatus = 'reviewing' | 'approved' | 'rejected';
 
@@ -24,17 +22,19 @@ export interface SubmissionEntry extends Submission {
   payoutHash: TransactionHash;
 }
 
+const FINDING_REVIEW_MS = 20_000;
+
 export function withSubmissionStatus(
   submission: Submission,
   now: number,
 ): SubmissionEntry {
-  const reviewedAt = Date.parse(submission.createdAt) + TIMING.findingReview;
+  const reviewedAt = Date.parse(submission.createdAt) + FINDING_REVIEW_MS;
 
   return {
     ...submission,
     status: now < reviewedAt ? 'reviewing' : submission.outcome,
     reviewedAt: new Date(reviewedAt).toISOString(),
-    payoutHash: sampleHash(5),
+    payoutHash: submission.hash,
   };
 }
 

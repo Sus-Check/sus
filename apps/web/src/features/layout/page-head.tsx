@@ -19,15 +19,31 @@ interface PageHeadProps {
 
 export function PageHead({ page, hasFolio }: PageHeadProps) {
   return (
-    <div className="relative px-4 pt-3 md:px-8 lg:px-12">
+    <div className="relative z-1 px-4 pt-3 md:px-8 lg:px-12">
       <CropMarks />
       <ColorBar />
       <div className="flex items-start justify-between gap-3 pb-3">
-        <div className="hidden lg:block">
-          <NavigationLinks activePage={page} />
-        </div>
-        <div className="lg:hidden">
-          <MenuButton />
+        <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            aria-label="SUS Check home"
+            className="inline-flex shrink-0 items-center"
+          >
+            <Image
+              src="/logo.png"
+              alt="SUS Check"
+              width={28}
+              height={28}
+              unoptimized
+              className="size-7 rounded-sm"
+            />
+          </Link>
+          <div className="hidden lg:block">
+            <NavigationLinks activePage={page} />
+          </div>
+          <div className="lg:hidden">
+            <MenuButton />
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <XLink />

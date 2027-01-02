@@ -6,8 +6,6 @@ import {
   type LarpVerdict,
   type Report,
 } from '@sus/core';
-import { createNewTokenDeepReport, createNewTokenReport } from '@/mocks/new-token';
-import { PUBLISHED_REPORTS } from '@/mocks/reports';
 import { getApiBaseUrl } from './api';
 
 export interface TokenSummary {
@@ -36,7 +34,7 @@ interface ApiLeaderboardItem {
   scannedAt: string;
 }
 
-function summarizeReport(report: Report): TokenSummary {
+export function summarizeReport(report: Report): TokenSummary {
   return {
     address: report.address,
     name: report.name,
@@ -66,7 +64,7 @@ function emptyReport(address: Address): Report {
 export async function listTokens(): Promise<TokenSummary[]> {
   const apiUrl = getApiBaseUrl();
   if (!apiUrl) {
-    return PUBLISHED_REPORTS.map(summarizeReport);
+    return [];
   }
 
   const response = await fetch(`${apiUrl}/leaderboard?limit=50&sort=sus`, {
@@ -96,33 +94,24 @@ export async function getTokenReports(input: string): Promise<TokenReports | nul
   }
 
   const apiUrl = getApiBaseUrl();
-  if (apiUrl) {
-    const response = await fetch(`${apiUrl}/reports/${address}`, {
-      cache: 'no-store',
-    });
-
-    if (response.status === 404) {
-      const empty = emptyReport(address);
-      return { isPublished: false, current: empty, afterDeepAudit: empty };
-    }
-
-    if (!response.ok) {
-      throw new Error(`API report request failed (${response.status}).`);
-    }
-
-    const report = (await response.json()) as Report;
-    return { isPublished: true, current: report, afterDeepAudit: report };
+  if (!apiUrl) {
+    const empty = emptyReport(address);
+    return { isPublished: false, current: empty, afterDeepAudit: empty };
   }
 
-  const published = PUBLISHED_REPORTS.find((report) => report.address === address);
+  const response = await fetch(`${apiUrl}/reports/${address}`, {
+    cache: 'no-store',
+  });
 
-  if (published) {
-    return { isPublished: true, current: published, afterDeepAudit: published };
+  if (response.status === 404) {
+    const empty = emptyReport(address);
+    return { isPublished: false, current: empty, afterDeepAudit: empty };
   }
 
-  return {
-    isPublished: false,
-    current: createNewTokenReport(address),
-    afterDeepAudit: createNewTokenDeepReport(address),
-  };
+  if (!response.ok) {
+    throw new Error(`API report request failed (${response.status}).`);
+  }
+
+  const report = (await response.json()) as Report;
+  return { isPublished: true, current: report, afterDeepAudit: report };
 }
